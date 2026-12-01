@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DroneWeer NL — Vluchtdeck & Drone Weerdata</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono voor telemetrie cijfers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0a0f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtiele scrollbar styling voor uurlijkse tijdlijn */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+        .compass-needle {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 20px rgba(239, 68, 68, 0.25); }
+            50% { border-color: rgba(239, 68, 68, 0.35); box-shadow: 0 0 5px rgba(239, 68, 68, 0.05); }
+        }
+        .animate-danger-pulse {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-sky-500 selection:text-white">
+
+    <!-- Top Navigatie & Flight Deck Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+        <!-- Subtiele 45-seconden Auto-Scroll voortgangsbalk helemaal bovenaan -->
+        <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="autoScrollTopProgress" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 transition-none" style="width: 0%;"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Merk & Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+                    <i data-lucide="radar" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">DroneWeer <span class="text-sky-500">NL</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                            UAV METEO DECK
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Live vliegcondities, wind in m/s & KP-index</p>
+                </div>
+            </div>
+
+            <!-- Acties: 45s Auto-Scroll Bediening, Demo >10m/s, Vernieuwen & Thema -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 45s Auto-Scroll Widget -->
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80">
+                    <i data-lucide="chevrons-down" id="autoScrollIcon" class="w-4 h-4 text-sky-500"></i>
+                    <span id="autoScrollTimerText" class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200 min-w-[68px]">45.0s / 45s</span>
+                    <button id="autoScrollToggleBtn" onclick="toggleAutoScroll()" title="Start of pauzeer 45s auto-scroll" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold flex items-center gap-1 transition active:scale-95">
+                        <i data-lucide="pause" id="autoScrollBtnIcon" class="w-3 h-3"></i>
+                        <span id="autoScrollBtnLabel">Pauze</span>
+                    </button>
+                    <button onclick="resetAutoScroll()" title="Herstart 45s scroll vanaf bovenkant" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Demo schakelaar voor > 10 m/s windwaarschuwing -->
+                <button id="demoHighWindBtn" onclick="toggleHighWindDemo()" title="Simuleer harde wind (> 10 m/s) om waarschuwing te testen" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-red-500/15 hover:text-red-600 dark:bg-slate-800 dark:hover:bg-red-500/20 dark:hover:text-red-400 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition active:scale-95 flex items-center gap-1.5">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span class="hidden md:inline">Test &gt;10 m/s</span>
+                </button>
+
+                <div id="lastUpdatedBadge" class="hidden xl:flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/70">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="lastUpdatedText">Laden...</span>
+                </div>
+                <button id="refreshBtn" onclick="refreshAllData()" title="Ververs weergegevens" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition active:scale-95">
+                    <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                </button>
+                <button id="themeToggleBtn" onclick="toggleTheme()" title="Wissel licht/donker thema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition active:scale-95">
+                    <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Meldingen / Toast container (vervangt alert) -->
+        <div id="notificationBox" class="hidden rounded-2xl p-4 border text-sm font-medium flex items-center justify-between gap-3 transition-all">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="info" class="w-5 h-5 shrink-0"></i>
+                <span id="notificationText"></span>
+            </div>
+            <button onclick="hideNotification()" class="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Locatie Selectie Balk -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Zoekveld & GPS knop -->
+                <div class="relative flex-1 max-w-2xl">
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input 
+                                type="text" 
+                                id="locationSearchInput" 
+                                placeholder="Zoek een Nederlandse plaats of vlieglocatie (bijv. Katwijk aan Zee, Veluwe)..." 
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+                                autocomplete="off"
+                            >
+                            <!-- Zoekresultaten dropdown -->
+                            <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/70">
+                            </div>
+                        </div>
+                        <button 
+                            onclick="useCurrentGPSLocation()" 
+                            id="gpsBtn"
+                            class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold flex items-center gap-2 shrink-0 shadow-sm transition active:scale-95"
+                            title="Gebruik mijn huidige GPS-locatie"
+                        >
+                            <i data-lucide="crosshair" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Mijn GPS</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Snelkeuze Nederlandse vlieglocaties -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-500"></i> Snelkeuze:
+                    </span>
+                    <button onclick="selectPresetLocation('Katwijk aan Zee', 52.2036, 4.3986, 'Zuid-Holland')" class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-sky-500/15 hover:text-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500/20 dark:hover:text-sky-400 border border-slate-200 dark:border-slate-700 transition">Katwijk aan Zee</button>
+                    <button onclick="selectPresetLocation('Veluwe (Kootwijkerzand)', 52.1742, 5.7689, 'Gelderland')" class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-sky-500/15 hover:text-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500/20 dark:hover:text-sky-400 border border-slate-200 dark:border-slate-700 transition">Veluwe</button>
+                    <button onclick="selectPresetLocation('Texel (De Slufter)', 53.1333, 4.8167, 'Noord-Holland')" class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-sky-500/15 hover:text-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500/20 dark:hover:text-sky-400 border border-slate-200 dark:border-slate-700 transition">Texel</button>
+                    <button onclick="selectPresetLocation('Kinderdijk', 51.8833, 4.6333, 'Zuid-Holland')" class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-sky-500/15 hover:text-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500/20 dark:hover:text-sky-400 border border-slate-200 dark:border-slate-700 transition">Kinderdijk</button>
+                    <button onclick="selectPresetLocation('Marker Wadden', 52.5833, 5.3667, 'Flevoland')" class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-sky-500/15 hover:text-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500/20 dark:hover:text-sky-400 border border-slate-200 dark:border-slate-700 transition">Marker Wadden</button>
+                </div>
+            </div>
+
+            <!-- Huidige Geselecteerde Locatie Header -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                        <i data-lucide="navigation" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 id="activeLocationName" class="text-base sm:text-lg font-bold leading-tight">Katwijk aan Zee, Zuid-Holland</h2>
+                        <p id="activeLocationCoords" class="text-xs font-mono text-slate-500 dark:text-slate-400">52.2036° N, 4.3986° O • Kustzone</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span id="weatherConditionText" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-500"></i>
+                        <span>Weerdata ophalen...</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROMINENTE WAARSCHUWINGSBANNER BIJ HARDE WIND (> 10 m/s) -->
+        <section id="highWindAlertBanner" class="hidden rounded-2xl p-4 sm:p-5 bg-red-600 text-white border-2 border-red-400 shadow-lg shadow-red-600/20 animate-danger-pulse">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-octagon" class="w-7 h-7 text-white"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded-md bg-white text-red-700 font-mono text-xs font-extrabold uppercase tracking-wider">WINDLIMIET OVERSCHREDEN</span>
+                        <span id="highWindMetricBadge" class="font-mono text-xs bg-red-800/80 px-2.5 py-0.5 rounded-md font-bold">Wind: -- m/s</span>
+                    </div>
+                    <h3 id="highWindBannerTitle" class="text-base sm:text-lg font-extrabold tracking-tight">
+                        WAARSCHUWING: Windsnelheid boven de 10 m/s! Vliegen met een drone wordt sterk afgeraden / is onveilig.
+                    </h3>
+                    <p id="highWindBannerDesc" class="text-xs sm:text-sm text-red-100 mt-1">
+                        De actuele wind of windstoten overschrijden de veilige grenswaarde van 10 m/s (ca. 36 km/u / 5 Bft). Risico op verlies van controle, fly-away en extreme accubelasting.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ALGEHELE VLIEGSTATUS (GO / CAUTION / NO-GO) -->
+        <section id="flightStatusCard" class="rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div id="statusIconWrapper" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                        <i data-lucide="shield-check" id="statusMainIcon" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-1">
+                            <span class="text-xs font-mono uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Algehele Vliegstatus</span>
+                            <span id="statusPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                CONTROLEREN...
+                            </span>
+                        </div>
+                        <h2 id="statusHeadline" class="text-xl sm:text-2xl font-extrabold tracking-tight">Vliegcondities worden geanalyseerd...</h2>
+                        <p id="statusSummary" class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                            Even geduld terwijl actuele telemetrie, wind op vlieghoogte en geomagnetische activiteit worden geladen.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Snelle Checklist Badges -->
+                <div id="statusChecklist" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 shrink-0">
+                    <div id="checkWind" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 text-xs flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="font-medium">Wind &lt; 10 m/s</span>
+                    </div>
+                    <div id="checkKp" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 text-xs flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="font-medium">KP-index &lt; 5</span>
+                    </div>
+                    <div id="checkPrecip" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 text-xs flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="font-medium">Droog weer</span>
+                    </div>
+                    <div id="checkVis" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 text-xs flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="font-medium">VLOS Zicht</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOOFD DASHBOARD GRID: WIND TELEMETRIE & KP-INDEX -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LINKER KAART (7 kolommen): WINDGEGEVENS IN M/S & KOMPASROOS -->
+            <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-sky-500/10 text-sky-500">
+                                <i data-lucide="wind" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold">Windtelemetrie (m/s)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Grondniveau (10m) & vlieghoogte (80m / 120m)</p>
+                            </div>
+                        </div>
+                        <span id="beaufortBadge" class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            -- Bft
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                        <!-- Windmetingen in m/s -->
+                        <div class="sm:col-span-7 space-y-3">
+                            <!-- Gemiddelde wind 10m -->
+                            <div id="wind10mBox" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Gemiddelde wind (10m)</span>
+                                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                                        <span id="windSpeed10m" class="text-3xl sm:text-4xl font-mono font-extrabold tracking-tight">--</span>
+                                        <span class="text-sm font-mono font-bold text-slate-500 dark:text-slate-400">m/s</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span id="windSpeedKmh" class="text-xs font-mono text-slate-500 dark:text-slate-400 block">-- km/u</span>
+                                    <span id="wind10mTag" class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Veilig</span>
+                                </div>
+                            </div>
+
+                            <!-- Windstoten (Gusts) -->
+                            <div id="windGustsBox" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                        Windstoten (Gusts)
+                                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+                                    </span>
+                                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                                        <span id="windGusts10m" class="text-3xl sm:text-4xl font-mono font-extrabold tracking-tight">--</span>
+                                        <span class="text-sm font-mono font-bold text-slate-500 dark:text-slate-400">m/s</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span id="windGustsKmh" class="text-xs font-mono text-slate-500 dark:text-slate-400 block">-- km/u</span>
+                                    <span id="windGustTag" class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Veilig</span>
+                                </div>
+                            </div>
+
+                            <!-- Vlieghoogte 80m & 120m (Open Categorie Max) -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+                                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Hoogte 80m</span>
+                                    <div class="flex items-baseline gap-1 mt-0.5">
+                                        <span id="windSpeed80m" class="text-lg font-mono font-bold">--</span>
+                                        <span class="text-xs font-mono text-slate-500">m/s</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+                                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Max. hoogte 120m</span>
+                                    <div class="flex items-baseline gap-1 mt-0.5">
+                                        <span id="windSpeed120m" class="text-lg font-mono font-bold">--</span>
+                                        <span class="text-xs font-mono text-slate-500">m/s</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kompasroos & Windrichting -->
+                        <div class="sm:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+                            <div class="relative w-40 h-40 flex items-center justify-center">
+                                <!-- Kompas SVG -->
+                                <svg viewBox="0 0 160 160" class="w-full h-full">
+                                    <!-- Buitenste ring -->
+                                    <circle cx="80" cy="80" r="72" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-300 dark:text-slate-700" />
+                                    <circle cx="80" cy="80" r="56" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" class="text-slate-300 dark:text-slate-700" />
+                                    
+                                    <!-- Windstreken -->
+                                    <text x="80" y="20" text-anchor="middle" class="fill-red-500 font-mono text-xs font-extrabold">N</text>
+                                    <text x="142" y="84" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs font-bold">O</text>
+                                    <text x="80" y="148" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs font-bold">Z</text>
+                                    <text x="18" y="84" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs font-bold">W</text>
+                                </svg>
+
+                                <!-- Draaiende Windpijl (wijst waar de wind vandaan komt / naartoe blaast) -->
+                                <div id="compassNeedleWrapper" class="absolute inset-0 flex items-center justify-center compass-needle" style="transform: rotate(0deg);">
+                                    <svg viewBox="0 0 160 160" class="w-full h-full">
+                                        <!-- Pijl van windrichting naar midden -->
+                                        <polygon points="80,26 73,46 80,42 87,46" class="fill-sky-500" />
+                                        <line x1="80" y1="42" x2="80" y2="122" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" />
+                                        <circle cx="80" cy="80" r="5" class="fill-slate-900 dark:fill-white stroke-sky-500" stroke-width="2.5" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-2">
+                                <div class="text-sm font-bold" id="windDirectionLabel">-- (---°)</div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Windrichting (herkomst)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visuele Windlimiet Balk (0 tot 15 m/s met 10 m/s grensmarker) -->
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex justify-between text-xs font-mono mb-1.5">
+                        <span class="text-slate-500 dark:text-slate-400">0 m/s</span>
+                        <span class="text-red-500 font-bold">Grenswaarde: 10.0 m/s</span>
+                        <span class="text-slate-500 dark:text-slate-400">15+ m/s</span>
+                    </div>
+                    <div class="relative h-3 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <!-- Kleurzones achtergrond -->
+                        <div class="absolute inset-y-0 left-0 w-[53%] bg-emerald-500/20"></div>
+                        <div class="absolute inset-y-0 left-[53%] w-[13.6%] bg-amber-500/25"></div>
+                        <div class="absolute inset-y-0 left-[66.6%] right-0 bg-red-500/25"></div>
+                        <!-- Actuele windbalk -->
+                        <div id="windProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        <!-- 10 m/s marker streep (66.6% van 15 m/s) -->
+                        <div class="absolute top-0 bottom-0 left-[66.6%] w-0.5 bg-red-500 z-10"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RECHTER KAART (5 kolommen): GEOMAGNETISCHE KP-INDEX (GPS & KOMPAS) -->
+            <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
+                                <i data-lucide="satellite" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold">KP-index (Geomagnetisch)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Bron: NOAA Space Weather (Live)</p>
+                            </div>
+                        </div>
+                        <span id="kpStatusBadge" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            KP Veilig
+                        </span>
+                    </div>
+
+                    <!-- Grote KP-waarde weergave -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Actuele KP-waarde</span>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <span id="kpValueDisplay" class="text-4xl sm:text-5xl font-mono font-extrabold text-indigo-500">--</span>
+                                <span class="text-sm font-mono text-slate-500 dark:text-slate-400">/ 9.0</span>
+                            </div>
+                        </div>
+                        <div class="text-right max-w-[55%]">
+                            <span id="kpStormScale" class="inline-block px-2 py-0.5 rounded-md font-mono text-xs font-bold bg-slate-200 dark:bg-slate-700 mb-1">G0 — Rustig</span>
+                            <p id="kpShortImpact" class="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                                Stabiele GPS-lock & betrouwbaar kompas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- KP-Schaal 0 t/m 9 Blokjes -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
+                            <span>0 (Rustig)</span>
+                            <span>4 (Matig)</span>
+                            <span>5+ (Storm)</span>
+                            <span>9</span>
+                        </div>
+                        <div id="kpScaleBars" class="grid grid-cols-10 gap-1.5 h-3.5">
+                            <!-- Wordt dynamisch gevuld met 10 blokjes (0..9) -->
+                        </div>
+                    </div>
+
+                    <!-- Uitleg voor dronepiloten -->
+                    <div id="kpExplanationBox" class="p-3.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
+                        <div class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                            <i data-lucide="compass" class="w-4 h-4"></i>
+                            <span>Impact op Drone GPS & Kompas:</span>
+                        </div>
+                        <p id="kpDetailedText" class="leading-relaxed">
+                            Een KP-index tussen 0 en 3 betekent minimale zonnewind-interferentie. GNSS-satellieten (GPS/Galileo/GLONASS) en het magnetometer-kompas van je drone functioneren normaal.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- KP Legenda -->
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span>
+                        <span class="text-slate-600 dark:text-slate-400"><strong>KP 0–3:</strong> Veilig</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 shrink-0"></span>
+                        <span class="text-slate-600 dark:text-slate-400"><strong>KP 4:</strong> Opgelet</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-red-500 shrink-0"></span>
+                        <span class="text-slate-600 dark:text-slate-400"><strong>KP 5+:</strong> Risico</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- OVERIGE RELEVANTE DRONE-WEERDATA (4 Kaarten) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 1. Temperatuur & LiPo Accu Status -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Temperatuur & LiPo</span>
+                        <div class="p-2 rounded-xl bg-orange-500/10 text-orange-500">
+                            <i data-lucide="thermometer" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="tempValue" class="text-3xl font-mono font-extrabold">--°C</span>
+                        <span id="feelsLikeValue" class="text-xs font-mono text-slate-500 dark:text-slate-400">Gevoel: --°C</span>
+                    </div>
+                </div>
+                <div id="lipoWarningBox" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-start gap-2 text-emerald-600 dark:text-emerald-400">
+                    <i data-lucide="battery-charging" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <span id="lipoAdviceText">Ideale accutemperatuur voor LiPo-prestaties.</span>
+                </div>
+            </div>
+
+            <!-- 2. Neerslag & Luchtvochtigheid -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Neerslag & Vocht</span>
+                        <div class="p-2 rounded-xl bg-blue-500/10 text-blue-500">
+                            <i data-lucide="cloud-rain" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="precipProbValue" class="text-3xl font-mono font-extrabold">--%</span>
+                        <span id="precipAmountValue" class="text-xs font-mono text-slate-500 dark:text-slate-400">-- mm/u</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-center justify-between text-slate-600 dark:text-slate-400">
+                    <span id="precipStatusText">Droog (geen IP-risico)</span>
+                    <span id="humidityValue" class="font-mono font-semibold">RV: --%</span>
+                </div>
+            </div>
+
+            <!-- 3. Zichtbaarheid & Bewolking -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Zicht (VLOS) & Wolken</span>
+                        <div class="p-2 rounded-xl bg-teal-500/10 text-teal-500">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="visibilityValue" class="text-3xl font-mono font-extrabold">-- km</span>
+                        <span id="cloudCoverValue" class="text-xs font-mono text-slate-500 dark:text-slate-400">Wolken: --%</span>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-center justify-between text-slate-600 dark:text-slate-400">
+                    <span id="visibilityStatusText">Uitstekend zicht op drone</span>
+                    <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">VLOS</span>
+                </div>
+            </div>
+
+            <!-- 4. Daglicht & VFR Venster (Zonsopgang / Zonsondergang) -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Daglicht (UDP / VFR)</span>
+                        <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500">
+                            <i data-lucide="sunrise" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Zonsopgang</span>
+                            <span id="sunriseValue" class="text-lg font-mono font-extrabold">--:--</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Zonsondergang</span>
+                            <span id="sunsetValue" class="text-lg font-mono font-extrabold">--:--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-center justify-between">
+                    <span id="daylightStatusText" class="font-medium text-slate-600 dark:text-slate-300">Daglichtperiode</span>
+                    <span id="daylightBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">DAG</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- UURLIJKSE VERWACHTING (KOMENDE 24 UUR) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-sky-500/10 text-sky-500">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold">Uurlijkse Vluchtplanner (komende 24 uur)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Wind & windstoten in m/s — rode markering bij &gt; 10 m/s</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Veilig (&lt;8 m/s)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Opgelet (8–10 m/s)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Afgeraden (&gt;10 m/s)</span>
+                </div>
+            </div>
+
+            <!-- Horizontaal scrollbare kaarten per uur -->
+            <div id="hourlyForecastContainer" class="flex gap-3 overflow-x-auto pb-3 pt-1">
+                <!-- Wordt dynamisch gevuld via JavaScript -->
+                <div class="text-sm text-slate-500 py-8 text-center w-full">Uurlijkse verwachting laden...</div>
+            </div>
+        </section>
+
+        <!-- PRE-FLIGHT VEILIGHEIDSCHECKLIST & EU DRONE REGELGEVING -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
+                        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold">Pre-Flight Veiligheidschecklist (Open Categorie A1/A2/A3)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Automatische controle op basis van actuele meteo & ruimteweer</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-xl font-mono text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    MAX. HOOGTE: 120M AGL
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+                    <div class="flex items-center gap-2 text-sm font-bold text-sky-600 dark:text-sky-400">
+                        <i data-lucide="wind" class="w-4 h-4"></i>
+                        <span>1. Windlimiet (&le; 10 m/s)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        De meeste consumenten- en prosumer-drones (zoals DJI Mini/Air/Mavic) hebben een maximale windweerstand rond 10 tot 10.7 m/s. Daarboven neemt het risico op een <em>fly-away</em> sterk toe.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+                    <div class="flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                        <i data-lucide="satellite" class="w-4 h-4"></i>
+                        <span>2. KP-index & GNSS Lock</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Controleer vóór opstijgen of minstens 12+ satellieten zijn vergrendeld en het Home Point is opgeslagen. Bij een KP-index van 5 of hoger kan GPS-positie onbetrouwbaar worden.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+                    <div class="flex items-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                        <i data-lucide="map" class="w-4 h-4"></i>
+                        <span>3. Luchtruim & VLOS</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Houd de drone altijd in direct zicht (VLOS), vermijd Natura 2000-gebieden en laagvliegroutes, en controleer lokale no-fly zones (CTR's) rondom luchthavens en helihavens.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer & EU Drone Regelgeving Disclaimer -->
+        <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pb-10 pt-2 space-y-1">
+            <p>
+                <strong>DroneWeer NL</strong> • Weerdata via <span class="underline">Open-Meteo</span> (KNMI/DWD modellen) & Geomagnetische KP-index via <span class="underline">NOAA SWPC</span>.
+            </p>
+            <p>
+                Controleer vóór elke vlucht altijd de actuele luchtruimkaart (GoDrone / Aeret) en respecteer de EU-droneregels (max. 120m hoogte & VLOS).
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. STATE & CONFIGURATIE
+        // =========================================================================
+        const state = {
+            location: {
+                name: 'Katwijk aan Zee',
+                region: 'Zuid-Holland',
+                lat: 52.2036,
+                lon: 4.3986
+            },
+            weather: null,
+            kpIndex: null,
+            kpSource: 'live',
+            weatherSource: 'live',
+            demoHighWind: false
+        };
+
+        // Winddrempels in m/s (10 m/s is de harde waarschuwingsgrens conform opdracht)
+        const WIND_LIMIT_DANGER = 10.0; // > 10 m/s = Rode waarschuwing / Niet vliegen
+        const WIND_LIMIT_CAUTION = 8.0; // 8.0 - 10.0 m/s = Oranje / Opgelet
+
+        // =========================================================================
+        // 1B. AUTOMATISCHE 45-SECONDEN SMOOTH SCROLL ENGINE
+        // =========================================================================
+        const AUTO_SCROLL_DURATION_MS = 45000; // Exact 45 seconden van top naar bodem
+        const autoScrollState = {
+            isRunning: false,
+            elapsedMs: 0,
+            lastFrameTime: null,
+            rafId: null,
+            graceTimeoutId: null,
+            isProgrammaticScroll: false
+        };
+
+        function initAutoScrollListeners() {
+            // Pauzeer direct wanneer de gebruiker handmatig scrolt of het scherm aanraakt
+            const pauseOnUserInteraction = () => {
+                if (autoScrollState.isRunning || autoScrollState.graceTimeoutId) {
+                    pauseAutoScroll(true);
+                }
+            };
+
+            window.addEventListener('wheel', pauseOnUserInteraction, { passive: true });
+            window.addEventListener('touchstart', pauseOnUserInteraction, { passive: true });
+            window.addEventListener('keydown', (e) => {
+                const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+                if (scrollKeys.includes(e.key)) {
+                    pauseOnUserInteraction();
+                }
+            });
+        }
+
+        function startAutoScroll(withInitialGrace = false) {
+            cancelAnimationFrame(autoScrollState.rafId);
+            clearTimeout(autoScrollState.graceTimeoutId);
+
+            // Als de scroll al aan het einde (45s) is, herstart netjes vanaf 0
+            if (autoScrollState.elapsedMs >= AUTO_SCROLL_DURATION_MS) {
+                autoScrollState.elapsedMs = 0;
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+
+            const beginAnimation = () => {
+                autoScrollState.graceTimeoutId = null;
+                autoScrollState.isRunning = true;
+                autoScrollState.lastFrameTime = performance.now();
+                updateAutoScrollUI();
+                autoScrollState.rafId = requestAnimationFrame(stepAutoScroll);
+            };
+
+            if (withInitialGrace) {
+                // Korte pauze van 1 seconde na laden zodat de bovenste statusbanner goed leesbaar is
+                updateAutoScrollUI(true);
+                autoScrollState.graceTimeoutId = setTimeout(beginAnimation, 1000);
+            } else {
+                beginAnimation();
+            }
+        }
+
+        function stepAutoScroll(now) {
+            if (!autoScrollState.isRunning) return;
+
+            const delta = now - autoScrollState.lastFrameTime;
+            autoScrollState.lastFrameTime = now;
+            autoScrollState.elapsedMs = Math.min(AUTO_SCROLL_DURATION_MS, autoScrollState.elapsedMs + delta);
+
+            const progress = autoScrollState.elapsedMs / AUTO_SCROLL_DURATION_MS;
+            const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const targetY = progress * maxScrollY;
+
+            autoScrollState.isProgrammaticScroll = true;
+            window.scrollTo(0, targetY);
+            autoScrollState.isProgrammaticScroll = false;
+
+            updateAutoScrollUI();
+
+            if (autoScrollState.elapsedMs < AUTO_SCROLL_DURATION_MS) {
+                autoScrollState.rafId = requestAnimationFrame(stepAutoScroll);
+            } else {
+                // Einde van de 45 seconden bereikt
+                autoScrollState.isRunning = false;
+                updateAutoScrollUI();
+            }
+        }
+
+        function pauseAutoScroll(byUser = false) {
+            clearTimeout(autoScrollState.graceTimeoutId);
+            autoScrollState.graceTimeoutId = null;
+            cancelAnimationFrame(autoScrollState.rafId);
+            autoScrollState.isRunning = false;
+            updateAutoScrollUI();
+        }
+
+        function toggleAutoScroll() {
+            if (autoScrollState.isRunning || autoScrollState.graceTimeoutId) {
+                pauseAutoScroll(false);
+            } else {
+                startAutoScroll(false);
+            }
+        }
+
+        function resetAutoScroll() {
+            pauseAutoScroll(false);
+            autoScrollState.elapsedMs = 0;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateAutoScrollUI();
+            // Start direct opnieuw een volledige 45s run na korte smooth reset naar boven
+            autoScrollState.graceTimeoutId = setTimeout(() => {
+                startAutoScroll(false);
+            }, 450);
+        }
+
+        function updateAutoScrollUI(isWaitingGrace = false) {
+            const progressPct = Math.min(100, (autoScrollState.elapsedMs / AUTO_SCROLL_DURATION_MS) * 100);
+            const remainingSec = Math.max(0, (AUTO_SCROLL_DURATION_MS - autoScrollState.elapsedMs) / 1000);
+
+            const topBar = document.getElementById('autoScrollTopProgress');
+            const timerText = document.getElementById('autoScrollTimerText');
+            const btnLabel = document.getElementById('autoScrollBtnLabel');
+            const btnIcon = document.getElementById('autoScrollBtnIcon');
+            const scrollIcon = document.getElementById('autoScrollIcon');
+
+            if (topBar) topBar.style.width = `${progressPct}%`;
+            if (timerText) timerText.textContent = `${remainingSec.toFixed(1)}s / 45s`;
+
+            const active = autoScrollState.isRunning || isWaitingGrace;
+            if (btnLabel && btnIcon) {
+                if (active) {
+                    btnLabel.textContent = 'Pauze';
+                    btnIcon.setAttribute('data-lucide', 'pause');
+                    scrollIcon?.classList.add('animate-bounce');
+                } else {
+                    btnLabel.textContent = autoScrollState.elapsedMs >= AUTO_SCROLL_DURATION_MS ? 'Opnieuw' : 'Start';
+                    btnIcon.setAttribute('data-lucide', 'play');
+                    scrollIcon?.classList.remove('animate-bounce');
+                }
+                lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 2. INITIALISATIE & UI HELPERS
+        // =========================================================================
+        let hasInitialAutoScrollStarted = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initSearchListener();
+            initAutoScrollListeners();
+            renderKpScaleBars(0);
+            refreshAllData();
+        });
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+        }
+
+        function toggleHighWindDemo() {
+            state.demoHighWind = !state.demoHighWind;
+            const btn = document.getElementById('demoHighWindBtn');
+            if (state.demoHighWind) {
+                btn.classList.add('bg-red-600', 'text-white', 'border-red-500');
+                btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                showNotification('Simulatiemodus actief: Windsnelheid is tijdelijk ingesteld op 12.4 m/s (stoten 15.8 m/s).', 'warning');
+            } else {
+                btn.classList.remove('bg-red-600', 'text-white', 'border-red-500');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                hideNotification();
+            }
+            renderDashboard();
+        }
+
+        function showNotification(message, type = 'info') {
+            const box = document.getElementById('notificationBox');
+            const text = document.getElementById('notificationText');
+            box.className = 'rounded-2xl p-4 border text-sm font-medium flex items-center justify-between gap-3 transition-all';
+            
+            if (type === 'warning') {
+                box.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-700', 'dark:text-amber-300');
+            } else if (type === 'error') {
+                box.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-700', 'dark:text-red-300');
+            } else {
+                box.classList.add('bg-sky-500/10', 'border-sky-500/30', 'text-sky-700', 'dark:text-sky-300');
+            }
+            
+            text.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function hideNotification() {
+            document.getElementById('notificationBox').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3. LOCATIE ZOEKEN & GPS
+        // =========================================================================
+        let searchDebounceTimer = null;
+
+        function initSearchListener() {
+            const input = document.getElementById('locationSearchInput');
+            const dropdown = document.getElementById('searchResultsDropdown');
+
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.trim();
+                clearTimeout(searchDebounceTimer);
+
+                if (query.length < 2) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+
+                searchDebounceTimer = setTimeout(() => {
+                    searchLocationsAPI(query);
+                }, 300);
+            });
+
+            // Sluit dropdown bij klik buiten zoekveld
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        async function searchLocationsAPI(query) {
+            const dropdown = document.getElementById('searchResultsDropdown');
+            try {
+                const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=nl&format=json`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Geocoding mislukt');
+                const data = await res.json();
+
+                dropdown.innerHTML = '';
+                if (!data.results || data.results.length === 0) {
+                    dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500 dark:text-slate-400">Geen locaties gevonden voor "${query}".</div>`;
+                    dropdown.classList.remove('hidden');
+                    return;
+                }
+
+                data.results.forEach(place => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition flex items-center justify-between gap-2';
+                    const regionStr = [place.admin1, place.country].filter(Boolean).join(', ');
+                    btn.innerHTML = `
+                        <div>
+                            <div class="text-sm font-semibold">${place.name}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">${regionStr}</div>
+                        </div>
+                        <span class="text-[11px] font-mono text-slate-400">${place.latitude.toFixed(2)}°, ${place.longitude.toFixed(2)}°</span>
+                    `;
+                    btn.onclick = () => {
+                        selectPresetLocation(place.name, place.latitude, place.longitude, regionStr);
+                        dropdown.classList.add('hidden');
+                        document.getElementById('locationSearchInput').value = '';
+                    };
+                    dropdown.appendChild(btn);
+                });
+
+                dropdown.classList.remove('hidden');
+            } catch (err) {
+                console.warn('Zoekfout:', err);
+            }
+        }
+
+        function selectPresetLocation(name, lat, lon, region = 'Nederland') {
+            state.location = { name, lat, lon, region };
+            hideNotification();
+            refreshAllData();
+        }
+
+        function useCurrentGPSLocation() {
+            if (!navigator.geolocation) {
+                showNotification('GPS-locatie wordt niet ondersteund door je browser.', 'error');
+                return;
+            }
+
+            const gpsBtn = document.getElementById('gpsBtn');
+            gpsBtn.disabled = true;
+            gpsBtn.classList.add('opacity-70');
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    let placeName = 'Huidige GPS-locatie';
+                    let regionName = 'Nederland';
+
+                    // Probeer plaatsnaam op te halen via reverse geocoding (BigDataCloud gratis endpoint zonder key)
+                    try {
+                        const revRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=nl`);
+                        if (revRes.ok) {
+                            const revData = await revRes.json();
+                            if (revData.city || revData.locality) {
+                                placeName = revData.city || revData.locality;
+                                regionName = revData.principalSubdivision || revData.countryName || 'GPS';
+                            }
+                        }
+                    } catch (e) {
+                        // Negeer als reverse geocoding faalt, coördinaten werken sowieso
+                    }
+
+                    state.location = { name: placeName, region: regionName, lat, lon };
+                    gpsBtn.disabled = false;
+                    gpsBtn.classList.remove('opacity-70');
+                    showNotification(`Locatie bijgewerkt naar ${placeName} (${lat.toFixed(4)}°, ${lon.toFixed(4)}°).`, 'info');
+                    refreshAllData();
+                },
+                (err) => {
+                    gpsBtn.disabled = false;
+                    gpsBtn.classList.remove('opacity-70');
+                    showNotification('Kon GPS-locatie niet ophalen. Controleer je locatietoestemming of zoek handmatig.', 'warning');
+                },
+                { timeout: 8000 }
+            );
+        }
+
+        // =========================================================================
+        // 4. LIVE API DATA OPHALEN (OPEN-METEO & NOAA SWPC) + FALLBACKS
+        // =========================================================================
+        async function refreshAllData() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            refreshIcon.classList.add('animate-spin');
+
+            updateLocationHeader();
+
+            // Parallel ophalen van weerdata en KP-index
+            await Promise.all([
+                fetchWeatherData(state.location.lat, state.location.lon),
+                fetchKpIndexData()
+            ]);
+
+            renderDashboard();
+
+            const now = new Date();
+            document.getElementById('lastUpdatedText').textContent = 
+                `Update: ${now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+            
+            setTimeout(() => refreshIcon.classList.remove('animate-spin'), 400);
+
+            // Start de 45-seconden smooth scroll automatisch direct na de eerste succesvolle data-load
+            if (!hasInitialAutoScrollStarted) {
+                hasInitialAutoScrollStarted = true;
+                startAutoScroll(true);
+            }
+        }
+
+        async function fetchWeatherData(lat, lon) {
+            try {
+                const params = new URLSearchParams({
+                    latitude: lat,
+                    longitude: lon,
+                    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility',
+                    hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,wind_direction_10m,visibility',
+                    daily: 'sunrise,sunset',
+                    wind_speed_unit: 'ms',
+                    timezone: 'Europe/Amsterdam',
+                    forecast_days: 2
+                });
+
+                const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+                if (!response.ok) throw new Error(`Open-Meteo HTTP fout: ${response.status}`);
+
+                const data = await response.json();
+                state.weather = data;
+                state.weatherSource = 'live';
+            } catch (error) {
+                console.warn('Open-Meteo API tijdelijk onbereikbaar, fallback actief:', error);
+                state.weather = generateFallbackWeather();
+                state.weatherSource = 'fallback';
+            }
+        }
+
+        async function fetchKpIndexData() {
+            try {
+                // NOAA Space Weather Prediction Center (SWPC) gratis JSON feed
+                const response = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+                if (!response.ok) throw new Error('NOAA SWPC HTTP fout');
+                
+                const data = await response.json();
+                // Formaat is array van arrays: [ ["time_tag", "Kp", "a_running", "station_count"], ["2026-...", "2.33", ...] ]
+                if (Array.isArray(data) && data.length > 1) {
+                    const latestRow = data[data.length - 1];
+                    const kpVal = parseFloat(latestRow[1]);
+                    if (!isNaN(kpVal)) {
+                        state.kpIndex = kpVal;
+                        state.kpSource = 'live';
+                        return;
+                    }
+                }
+                throw new Error('Onverwacht NOAA formaat');
+            } catch (error) {
+                console.warn('NOAA KP-API tijdelijk onbereikbaar, fallback actief:', error);
+                state.kpIndex = 2.3; // Veilige standaard fallback waarde
+                state.kpSource = 'fallback';
+            }
+        }
+
+        function generateFallbackWeather() {
+            const now = new Date();
+            const hourlyTimes = [];
+            const wind10 = [], wind80 = [], wind120 = [], gusts10 = [], dirs = [], temps = [], precipProb = [], codes = [];
+            
+            for (let i = 0; i < 48; i++) {
+                const t = new Date(now.getTime() + i * 3600 * 1000);
+                hourlyTimes.push(t.toISOString().slice(0, 16));
+                const baseWind = 6.4 + Math.sin(i / 4) * 2.2;
+                wind10.push(Number(baseWind.toFixed(1)));
+                wind80.push(Number((baseWind * 1.28).toFixed(1)));
+                wind120.push(Number((baseWind * 1.38).toFixed(1)));
+                gusts10.push(Number((baseWind * 1.42).toFixed(1)));
+                dirs.push(245);
+                temps.push(Number((11.5 + Math.cos(i / 6) * 2.5).toFixed(1)));
+                precipProb.push(15);
+                codes.push(2);
+            }
+
+            return {
+                current: {
+                    time: now.toISOString().slice(0, 16),
+                    temperature_2m: 11.8,
+                    apparent_temperature: 9.6,
+                    relative_humidity_2m: 74,
+                    precipitation: 0.0,
+                    weather_code: 2,
+                    cloud_cover: 40,
+                    wind_speed_10m: 6.8,
+                    wind_direction_10m: 245,
+                    wind_gusts_10m: 9.4,
+                    visibility: 18000
+                },
+                hourly: {
+                    time: hourlyTimes,
+                    temperature_2m: temps,
+                    precipitation_probability: precipProb,
+                    precipitation: new Array(48).fill(0),
+                    weather_code: codes,
+                    wind_speed_10m: wind10,
+                    wind_speed_80m: wind80,
+                    wind_speed_120m: wind120,
+                    wind_gusts_10m: gusts10,
+                    wind_direction_10m: dirs,
+                    visibility: new Array(48).fill(18000)
+                },
+                daily: {
+                    sunrise: [`${now.toISOString().slice(0, 10)}T08:16`],
+                    sunset: [`${now.toISOString().slice(0, 10)}T16:38`]
+                }
+            };
+        }
+
+        // =========================================================================
+        // 5. DASHBOARD RENDERING & LOGICA
+        // =========================================================================
+        function updateLocationHeader() {
+            const { name, region, lat, lon } = state.location;
+            document.getElementById('activeLocationName').textContent = `${name}${region ? ', ' + region : ''}`;
+            const latDir = lat >= 0 ? 'N' : 'Z';
+            const lonDir = lon >= 0 ? 'O' : 'W';
+            document.getElementById('activeLocationCoords').textContent = 
+                `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lon).toFixed(4)}° ${lonDir}`;
+        }
+
+        function renderDashboard() {
+            if (!state.weather) return;
+
+            const cur = state.weather.current;
+            const hourly = state.weather.hourly;
+            const daily = state.weather.daily;
+
+            // Zoek huidige uur-index in uurlijkse array voor 80m & 120m wind + neerslagkans
+            const currentHourIndex = findClosestHourIndex(hourly.time, cur.time);
+            let wind80m = hourly.wind_speed_80m ? hourly.wind_speed_80m[currentHourIndex] : cur.wind_speed_10m * 1.25;
+            let wind120m = hourly.wind_speed_120m ? hourly.wind_speed_120m[currentHourIndex] : cur.wind_speed_10m * 1.35;
+            const precipProb = hourly.precipitation_probability ? hourly.precipitation_probability[currentHourIndex] : 0;
+
+            let wind10m = Number(cur.wind_speed_10m);
+            let windGusts = Number(cur.wind_gusts_10m);
+
+            // Indien demo-modus actief is, overschrijf windwaarden tijdelijk met > 10 m/s
+            if (state.demoHighWind) {
+                wind10m = 12.4;
+                windGusts = 15.8;
+                wind80m = 15.2;
+                wind120m = 16.9;
+            }
+
+            const kp = Number(state.kpIndex ?? 2.0);
+            const temp = Number(cur.temperature_2m);
+            const visibilityMeters = Number(cur.visibility ?? 10000);
+            const precipMm = Number(cur.precipitation ?? 0);
+
+            // 1. Weertype beschrijving bovenin
+            const weatherDesc = decodeWeatherCode(cur.weather_code);
+            document.getElementById('weatherConditionText').innerHTML = `
+                <i data-lucide="${weatherDesc.icon}" class="w-4 h-4 text-sky-500"></i>
+                <span>${weatherDesc.label}</span>
+            `;
+
+            // 2. Windgegevens (m/s) & Kompas
+            renderWindSection(wind10m, windGusts, wind80m, wind120m, cur.wind_direction_10m);
+
+            // 3. KP-index sectie
+            renderKpSection(kp);
+
+            // 4. Overige weerkaarten (Temp/LiPo, Neerslag, Zicht, Zonsopgang/ondergang)
+            renderExtraCards(cur, precipProb, daily);
+
+            // 5. Waarschuwingsbanner (> 10 m/s) & Algehele Vliegstatus
+            evaluateFlightSafety(wind10m, windGusts, wind120m, kp, precipMm, precipProb, visibilityMeters, temp);
+
+            // 6. Uurlijkse verwachting (komende 24 uur)
+            renderHourlyForecast(hourly, currentHourIndex);
+
+            lucide.createIcons();
+        }
+
+        function renderWindSection(wind10m, windGusts, wind80m, wind120m, directionDeg) {
+            document.getElementById('windSpeed10m').textContent = wind10m.toFixed(1);
+            document.getElementById('windSpeedKmh').textContent = `${(wind10m * 3.6).toFixed(0)} km/u`;
+            
+            document.getElementById('windGusts10m').textContent = windGusts.toFixed(1);
+            document.getElementById('windGustsKmh').textContent = `${(windGusts * 3.6).toFixed(0)} km/u`;
+
+            document.getElementById('windSpeed80m').textContent = Number(wind80m).toFixed(1);
+            document.getElementById('windSpeed120m').textContent = Number(wind120m).toFixed(1);
+
+            // Beaufort berekening op basis van m/s
+            const bft = msToBeaufort(wind10m);
+            document.getElementById('beaufortBadge').textContent = `${bft} Bft`;
+
+            // Status tags op 10m wind en gusts
+            updateWindTag('wind10mTag', 'wind10mBox', wind10m);
+            updateWindTag('windGustTag', 'windGustsBox', windGusts);
+
+            // Kompasnaald & richting tekst
+            const needle = document.getElementById('compassNeedleWrapper');
+            needle.style.transform = `rotate(${directionDeg}deg)`;
+            const compassAbbr = degToCompass(directionDeg);
+            document.getElementById('windDirectionLabel').textContent = `${compassAbbr} (${Math.round(directionDeg)}°)`;
+
+            // Windlimiet balk (schaal 0 - 15 m/s)
+            const maxMetric = Math.max(wind10m, windGusts);
+            const pct = Math.min(100, (maxMetric / 15) * 100);
+            const bar = document.getElementById('windProgressBar');
+            bar.style.width = `${pct}%`;
+            bar.className = 'h-full rounded-full transition-all duration-500 ' + 
+                (maxMetric > WIND_LIMIT_DANGER ? 'bg-red-500' : maxMetric >= WIND_LIMIT_CAUTION ? 'bg-amber-500' : 'bg-emerald-500');
+        }
+
+        function updateWindTag(tagId, boxId, speedMs) {
+            const tag = document.getElementById(tagId);
+            const box = document.getElementById(boxId);
+            
+            box.classList.remove('border-red-500', 'bg-red-500/5', 'border-amber-500', 'border-slate-200', 'dark:border-slate-700/80');
+
+            if (speedMs > WIND_LIMIT_DANGER) {
+                tag.textContent = '> 10 m/s GEVAAR';
+                tag.className = 'inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-500 text-white';
+                box.classList.add('border-red-500', 'bg-red-500/5');
+            } else if (speedMs >= WIND_LIMIT_CAUTION) {
+                tag.textContent = 'Opgelet (8-10 m/s)';
+                tag.className = 'inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400';
+                box.classList.add('border-amber-500');
+            } else {
+                tag.textContent = 'Veilig (< 8 m/s)';
+                tag.className = 'inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                box.classList.add('border-slate-200', 'dark:border-slate-700/80');
+            }
+        }
+
+        function renderKpSection(kp) {
+            const kpDisplay = document.getElementById('kpValueDisplay');
+            const kpBadge = document.getElementById('kpStatusBadge');
+            const kpScale = document.getElementById('kpStormScale');
+            const kpShort = document.getElementById('kpShortImpact');
+            const kpDetail = document.getElementById('kpDetailedText');
+
+            kpDisplay.textContent = kp.toFixed(1);
+            renderKpScaleBars(kp);
+
+            if (kp >= 5) {
+                kpDisplay.className = 'text-4xl sm:text-5xl font-mono font-extrabold text-red-500';
+                kpBadge.textContent = 'KP Hoog Risico';
+                kpBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-red-500 text-white';
+                kpScale.textContent = `G${Math.min(5, Math.floor(kp - 4))} — Geomagnetische Storm`;
+                kpShort.textContent = 'Hoog risico op GPS-drift & kompasfouten!';
+                kpDetail.textContent = `Waarschuwing: Bij KP ${kp.toFixed(1)} treedt verhoogde geomagnetische stormactiviteit op. Dit kan leiden tot plotseling verlies van GPS-satellieten, onnauwkeurige Return-to-Home (RTH) en kompas-interferentie. Vliegen wordt afgeraden.`;
+            } else if (kp >= 4) {
+                kpDisplay.className = 'text-4xl sm:text-5xl font-mono font-extrabold text-amber-500';
+                kpBadge.textContent = 'KP Opgelet';
+                kpBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400';
+                kpScale.textContent = 'KP 4 — Onrustig veld';
+                kpShort.textContent = 'Lichte GPS-afwijking mogelijk.';
+                kpDetail.textContent = `Bij KP ${kp.toFixed(1)} is het aardmagnetisch veld licht verstoord. Houd extra goed zicht op het aantal vergrendelde satellieten en kalibreer je kompas indien de drone hierom vraagt.`;
+            } else {
+                kpDisplay.className = 'text-4xl sm:text-5xl font-mono font-extrabold text-emerald-500';
+                kpBadge.textContent = 'KP Veilig';
+                kpBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                kpScale.textContent = 'G0 — Rustig veld';
+                kpShort.textContent = 'Stabiele GPS-lock & betrouwbaar kompas.';
+                kpDetail.textContent = `Een KP-index van ${kp.toFixed(1)} (schaal 0–3) betekent rustige ruimteweeromstandigheden. GNSS-ontvangst (GPS/Galileo) en het dronekompas werken optimaal zonder magnetische storing.`;
+            }
+        }
+
+        function renderKpScaleBars(kp) {
+            const container = document.getElementById('kpScaleBars');
+            container.innerHTML = '';
+            const activeIndex = Math.min(9, Math.round(kp));
+
+            for (let i = 0; i <= 9; i++) {
+                const bar = document.createElement('div');
+                let colorClass = 'bg-slate-200 dark:bg-slate-800';
+                if (i <= activeIndex) {
+                    if (i >= 5) colorClass = 'bg-red-500';
+                    else if (i === 4) colorClass = 'bg-amber-500';
+                    else colorClass = 'bg-emerald-500';
+                }
+                bar.className = `rounded-sm transition-all duration-300 ${colorClass} ${i === activeIndex ? 'ring-2 ring-offset-1 ring-slate-400 dark:ring-offset-slate-900' : ''}`;
+                container.appendChild(bar);
+            }
+        }
+
+        function renderExtraCards(cur, precipProb, daily) {
+            // Temperatuur & LiPo
+            const temp = Number(cur.temperature_2m);
+            const feelsLike = Number(cur.apparent_temperature);
+            document.getElementById('tempValue').textContent = `${temp.toFixed(1)}°C`;
+            document.getElementById('feelsLikeValue').textContent = `Gevoel: ${feelsLike.toFixed(1)}°C`;
+
+            const lipoBox = document.getElementById('lipoWarningBox');
+            const lipoText = document.getElementById('lipoAdviceText');
+            if (temp < 5) {
+                lipoBox.className = 'mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-start gap-2 text-amber-600 dark:text-amber-400 font-medium';
+                lipoText.textContent = `Koudewaarschuwing (< 5°C): Verwarm LiPo-accu's vóór de vlucht tot >15°C om spanningsval te voorkomen.`;
+            } else if (temp > 32) {
+                lipoBox.className = 'mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-start gap-2 text-amber-600 dark:text-amber-400 font-medium';
+                lipoText.textContent = `Warmtewaarschuwing: Let op oververhitting van accu's en motoren.`;
+            } else {
+                lipoBox.className = 'mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs flex items-start gap-2 text-emerald-600 dark:text-emerald-400';
+                lipoText.textContent = `Goede werktemperatuur voor LiPo-accu's en elektronica.`;
+            }
+
+            // Neerslag & Luchtvochtigheid
+            const precipMm = Number(cur.precipitation ?? 0);
+            document.getElementById('precipProbValue').textContent = `${precipProb}%`;
+            document.getElementById('precipAmountValue').textContent = `${precipMm.toFixed(1)} mm/u`;
+            document.getElementById('humidityValue').textContent = `RV: ${cur.relative_humidity_2m}%`;
+            
+            const precipStatus = document.getElementById('precipStatusText');
+            if (precipMm > 0.1 || precipProb >= 60) {
+                precipStatus.textContent = 'Neerslagrisico (niet vliegen)';
+                precipStatus.className = 'text-red-500 font-semibold';
+            } else if (precipProb >= 30) {
+                precipStatus.textContent = 'Kans op lichte bui';
+                precipStatus.className = 'text-amber-500 font-medium';
+            } else {
+                precipStatus.textContent = 'Droog (geen vochtschade)';
+                precipStatus.className = 'text-emerald-600 dark:text-emerald-400';
+            }
+
+            // Zicht & Bewolking
+            const visKm = (Number(cur.visibility ?? 10000) / 1000);
+            document.getElementById('visibilityValue').textContent = `${visKm >= 10 ? visKm.toFixed(0) : visKm.toFixed(1)} km`;
+            document.getElementById('cloudCoverValue').textContent = `Wolken: ${cur.cloud_cover}%`;
+            
+            const visStatus = document.getElementById('visibilityStatusText');
+            if (visKm < 2) {
+                visStatus.textContent = 'Slecht zicht / mist (VLOS beperkt)';
+                visStatus.className = 'text-red-500 font-semibold';
+            } else if (visKm < 5) {
+                visStatus.textContent = 'Matig zicht';
+                visStatus.className = 'text-amber-500 font-medium';
+            } else {
+                visStatus.textContent = 'Uitstekend VLOS-zicht';
+                visStatus.className = 'text-emerald-600 dark:text-emerald-400';
+            }
+
+            // Zonsopgang & Zonsondergang
+            if (daily && daily.sunrise && daily.sunset) {
+                const srStr = daily.sunrise[0].split('T')[1];
+                const ssStr = daily.sunset[0].split('T')[1];
+                document.getElementById('sunriseValue').textContent = srStr;
+                document.getElementById('sunsetValue').textContent = ssStr;
+
+                const nowTime = new Date();
+                const srDate = new Date(daily.sunrise[0]);
+                const ssDate = new Date(daily.sunset[0]);
+                const isDay = nowTime >= srDate && nowTime <= ssDate;
+
+                const dlStatus = document.getElementById('daylightStatusText');
+                const dlBadge = document.getElementById('daylightBadge');
+                if (isDay) {
+                    dlStatus.textContent = 'Binnen daglichtvenster';
+                    dlBadge.textContent = 'DAGLICHT';
+                    dlBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                } else {
+                    dlStatus.textContent = 'Nacht / Schemer (groen knipperlicht)';
+                    dlBadge.textContent = 'NACHT';
+                    dlBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/20 text-indigo-500 dark:text-indigo-400';
+                }
+            }
+        }
+
+        function evaluateFlightSafety(wind10m, windGusts, wind120m, kp, precipMm, precipProb, visibilityMeters, temp) {
+            const alertBanner = document.getElementById('highWindAlertBanner');
+            const highWindMetricBadge = document.getElementById('highWindMetricBadge');
+            const highWindBannerTitle = document.getElementById('highWindBannerTitle');
+
+            // 1. Controleer of wind of windstoten > 10 m/s zijn
+            const isHighWind = wind10m > WIND_LIMIT_DANGER || windGusts > WIND_LIMIT_DANGER;
+            if (isHighWind) {
+                alertBanner.classList.remove('hidden');
+                highWindMetricBadge.textContent = `Wind: ${wind10m.toFixed(1)} m/s • Stoten: ${windGusts.toFixed(1)} m/s`;
+                if (wind10m > WIND_LIMIT_DANGER) {
+                    highWindBannerTitle.textContent = `WAARSCHUWING: Windsnelheid (${wind10m.toFixed(1)} m/s) boven de 10 m/s! Vliegen met een drone wordt sterk afgeraden / is onveilig.`;
+                } else {
+                    highWindBannerTitle.textContent = `WAARSCHUWING: Windstoten (${windGusts.toFixed(1)} m/s) boven de 10 m/s! Vliegen met een drone wordt sterk afgeraden / is onveilig.`;
+                }
+            } else {
+                alertBanner.classList.add('hidden');
+            }
+
+            // 2. Checklist badges bijwerken
+            updateChecklistPill('checkWind', !isHighWind && wind10m < WIND_LIMIT_CAUTION && windGusts < WIND_LIMIT_CAUTION, !isHighWind);
+            updateChecklistPill('checkKp', kp < 4, kp < 5);
+            updateChecklistPill('checkPrecip', precipMm === 0 && precipProb < 30, precipMm <= 0.2 && precipProb < 65);
+            updateChecklistPill('checkVis', visibilityMeters >= 5000, visibilityMeters >= 2000);
+
+            // 3. Bepaal Algehele Vliegstatus (NO-GO / CAUTION / GO)
+            const card = document.getElementById('flightStatusCard');
+            const iconWrap = document.getElementById('statusIconWrapper');
+            const mainIcon = document.getElementById('statusMainIcon');
+            const pill = document.getElementById('statusPill');
+            const headline = document.getElementById('statusHeadline');
+            const summary = document.getElementById('statusSummary');
+
+            card.classList.remove('border-emerald-500/60', 'border-amber-500/60', 'border-red-500/80');
+
+            const reasonsDanger = [];
+            const reasonsCaution = [];
+
+            if (wind10m > WIND_LIMIT_DANGER) reasonsDanger.push(`gemiddelde wind is ${wind10m.toFixed(1)} m/s (> 10 m/s)`);
+            if (windGusts > WIND_LIMIT_DANGER) reasonsDanger.push(`windstoten bereiken ${windGusts.toFixed(1)} m/s (> 10 m/s)`);
+            if (kp >= 5) reasonsDanger.push(`hoge KP-index (${kp.toFixed(1)}) met risico op GPS-storing`);
+            if (precipMm > 0.2) reasonsDanger.push(`actuele neerslag (${precipMm.toFixed(1)} mm/u)`);
+            if (visibilityMeters < 1500) reasonsDanger.push(`zeer beperkt zicht (< 1.5 km)`);
+
+            if (reasonsDanger.length === 0) {
+                if (wind10m >= WIND_LIMIT_CAUTION || windGusts >= WIND_LIMIT_CAUTION) reasonsCaution.push(`stevige wind (${wind10m.toFixed(1)} m/s, stoten ${windGusts.toFixed(1)} m/s)`);
+                if (wind120m > WIND_LIMIT_DANGER) reasonsCaution.push(`wind op 120m hoogte is ${Number(wind120m).toFixed(1)} m/s`);
+                if (kp >= 4) reasonsCaution.push(`verhoogde KP-index (${kp.toFixed(1)})`);
+                if (temp < 5) reasonsCaution.push(`lage temperatuur (${temp.toFixed(1)}°C) voor LiPo-accu's`);
+                if (precipProb >= 40) reasonsCaution.push(`neerslagkans van ${precipProb}%`);
+            }
+
+            if (reasonsDanger.length > 0) {
+                // ROOD: Niet vliegen
+                card.classList.add('border-red-500/80');
+                iconWrap.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 bg-red-500/15 text-red-500 border border-red-500/30';
+                mainIcon.setAttribute('data-lucide', 'shield-alert');
+                pill.textContent = 'NIET VLIEGEN (NO-GO)';
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-500 text-white';
+                headline.textContent = 'Onveilige vliegomstandigheden gedetecteerd';
+                summary.textContent = `Vliegen wordt sterk afgeraden omdat ${reasonsDanger.join(' en ')}.`;
+            } else if (reasonsCaution.length > 0) {
+                // ORANJE: Opgelet
+                card.classList.add('border-amber-500/60');
+                iconWrap.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-500 border border-amber-500/30';
+                mainIcon.setAttribute('data-lucide', 'alert-triangle');
+                pill.textContent = 'OPGELET (CAUTION)';
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-400';
+                headline.textContent = 'Vliegen mogelijk, maar wees extra alert';
+                summary.textContent = `Let op: ${reasonsCaution.join(', ')}. Blijf dichter bij het startpunt en houd accuniveau goed in de gaten.`;
+            } else {
+                // GROEN: Veilig om te vliegen
+                card.classList.add('border-emerald-500/60');
+                iconWrap.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+                mainIcon.setAttribute('data-lucide', 'shield-check');
+                pill.textContent = 'VEILIG OM TE VLIEGEN (GO)';
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                headline.textContent = 'Gunstige condities voor een dronevlucht';
+                summary.textContent = `Windsnelheid (${wind10m.toFixed(1)} m/s) en stoten (${windGusts.toFixed(1)} m/s) liggen ruim onder de 10 m/s grens, met een rustige KP-index (${kp.toFixed(1)}).`;
+            }
+        }
+
+        function updateChecklistPill(elementId, isGood, isAcceptable) {
+            const el = document.getElementById(elementId);
+            const dot = el.querySelector('span');
+            if (isGood) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+            } else if (isAcceptable) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shrink-0';
+            }
+        }
+
+        function renderHourlyForecast(hourly, startIndex) {
+            const container = document.getElementById('hourlyForecastContainer');
+            container.innerHTML = '';
+
+            const endIndex = Math.min(hourly.time.length, startIndex + 24);
+            for (let i = startIndex; i < endIndex; i++) {
+                const timeStr = hourly.time[i].split('T')[1];
+                const wind = Number(hourly.wind_speed_10m[i]);
+                const gust = Number(hourly.wind_gusts_10m[i]);
+                const temp = Number(hourly.temperature_2m[i]);
+                const prob = hourly.precipitation_probability ? hourly.precipitation_probability[i] : 0;
+                const dir = hourly.wind_direction_10m[i];
+                const wCode = decodeWeatherCode(hourly.weather_code[i]);
+
+                const isDanger = wind > WIND_LIMIT_DANGER || gust > WIND_LIMIT_DANGER;
+                const isCaution = !isDanger && (wind >= WIND_LIMIT_CAUTION || gust >= WIND_LIMIT_CAUTION);
+
+                let cardBorder = 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40';
+                let statusDot = 'bg-emerald-500';
+                let windTextColor = 'text-slate-900 dark:text-white';
+
+                if (isDanger) {
+                    cardBorder = 'border-red-500/70 bg-red-500/10 dark:bg-red-950/30';
+                    statusDot = 'bg-red-500 animate-pulse';
+                    windTextColor = 'text-red-600 dark:text-red-400';
+                } else if (isCaution) {
+                    cardBorder = 'border-amber-500/60 bg-amber-500/5 dark:bg-amber-950/20';
+                    statusDot = 'bg-amber-500';
+                    windTextColor = 'text-amber-600 dark:text-amber-400';
+                }
+
+                const item = document.createElement('div');
+                item.className = `min-w-[112px] p-3 rounded-2xl border ${cardBorder} flex flex-col items-center justify-between text-center shrink-0 transition hover:scale-[1.02]`;
+                item.innerHTML = `
+                    <div class="w-full flex items-center justify-between text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                        <span>${i === startIndex ? 'NU' : timeStr}</span>
+                        <span class="w-2 h-2 rounded-full ${statusDot}"></span>
+                    </div>
+                    
+                    <div class="my-2.5 flex flex-col items-center">
+                        <i data-lucide="${wCode.icon}" class="w-5 h-5 text-sky-500 mb-1"></i>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${temp.toFixed(0)}°C</span>
+                    </div>
+
+                    <div class="w-full pt-2 border-t border-slate-200/70 dark:border-slate-700/60 space-y-1">
+                        <div class="text-sm font-mono font-extrabold ${windTextColor}">
+                            ${wind.toFixed(1)} <span class="text-[10px] font-normal">m/s</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                            Stoot: <strong class="${gust > WIND_LIMIT_DANGER ? 'text-red-500' : ''}">${gust.toFixed(1)}</strong>
+                        </div>
+                        <div class="flex items-center justify-center gap-1 text-[10px] font-mono text-slate-500 pt-0.5">
+                            <span style="display:inline-block; transform: rotate(${dir}deg);">↓</span>
+                            <span>${degToCompass(dir)}</span>
+                            <span>• ${prob}%</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        // =========================================================================
+        // 6. METEOROLOGISCHE CONVERSIE HELPERS
+        // =========================================================================
+        function findClosestHourIndex(timeArray, currentIso) {
+            if (!timeArray || timeArray.length === 0) return 0;
+            const currentHourPrefix = currentIso.slice(0, 13);
+            const idx = timeArray.findIndex(t => t.startsWith(currentHourPrefix));
+            return idx >= 0 ? idx : 0;
+        }
+
+        function degToCompass(num) {
+            const val = Math.floor((num / 22.5) + 0.5);
+            const arr = ["N", "NNO", "NO", "ONO", "O", "OZO", "ZO", "ZZO", "Z", "ZZW", "ZW", "WZW", "W", "WNW", "NW", "NNW"];
+            return arr[(val % 16)];
+        }
+
+        function msToBeaufort(ms) {
+            if (ms < 0.3) return 0;
+            if (ms < 1.6) return 1;
+            if (ms < 3.4) return 2;
+            if (ms < 5.5) return 3;
+            if (ms < 8.0) return 4;
+            if (ms < 10.8) return 5;
+            if (ms < 13.9) return 6;
+            if (ms < 17.2) return 7;
+            if (ms < 20.8) return 8;
+            if (ms < 24.5) return 9;
+            if (ms < 28.5) return 10;
+            if (ms < 32.7) return 11;
+            return 12;
+        }
+
+        function decodeWeatherCode(code) {
+            // WMO Weather interpretation codes (WW) in het Nederlands
+            if (code === 0) return { label: 'Onbewolkt & Helder', icon: 'sun' };
+            if (code === 1 || code === 2) return { label: 'Licht bewolkt', icon: 'cloud-sun' };
+            if (code === 3) return { label: 'Geheel bewolkt', icon: 'cloud' };
+            if (code === 45 || code === 48) return { label: 'Mist / Rijp', icon: 'cloud-fog' };
+            if (code >= 51 && code <= 57) return { label: 'Motregen', icon: 'cloud-drizzle' };
+            if (code >= 61 && code <= 67) return { label: 'Regen', icon: 'cloud-rain' };
+            if (code >= 71 && code <= 77) return { label: 'Sneeuwval', icon: 'snowflake' };
+            if (code >= 80 && code <= 82) return { label: 'Regenbuien', icon: 'cloud-rain' };
+            if (code >= 95) return { label: 'Onweer (Niet vliegen!)', icon: 'cloud-lightning' };
+            return { label: 'Wisselend bewolkt', icon: 'cloud-sun' };
+        }
+    </script>
+</body>
+</html>
