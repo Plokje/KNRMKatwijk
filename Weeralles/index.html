@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone Flight Center – Katwijk aan Zee</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1.05rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--surface-light);
+    }
+
+    .nav-btn.active {
+      background-color: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .status-banner {
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-go {
+      background-color: rgba(34, 197, 94, 0.15);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .status-caution {
+      background-color: rgba(245, 158, 11, 0.15);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+
+    .status-nogo {
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      width: fit-content;
+    }
+
+    .badge-ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .section-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .source-links a {
+      color: var(--primary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .source-links a:hover {
+      border-color: var(--primary);
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .map-container {
+      height: 460px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      background: var(--bg);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .info-box {
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .info-box a {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .notam-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .notam-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .notam-item h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    button.action-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.action-btn:hover {
+      background: var(--primary);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🚁 Drone Ops – Katwijk aan Zee</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showPage('weather', this)">1. Weersomstandigheden & KNMI Neerslagradar</button>
+      <button class="nav-btn" onclick="showPage('nofly', this)">2. No-Fly Zones (Katwijk)</button>
+      <button class="nav-btn" onclick="showPage('notams', this)">3. NOTAMs (Regio Katwijk)</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PAGINA 1: WEERSOMSTANDIGHEDEN & KNMI NEERSLAGRADAR -->
+    <section id="page-weather" class="page active">
+      <div>
+        <h1>Weersomstandigheden & KNMI Neerslagradar</h1>
+        <p class="subtitle">Locatie: Katwijk aan Zee, Zuid-Holland • Bron: KNMI • Limiet windsnelheid: <strong>12,0 m/s</strong></p>
+      </div>
+
+      <div id="flight-status-banner" class="status-banner status-caution">
+        <span id="flight-status-text">Vul de actuele KNMI-waarden voor Katwijk in en klik op Bereken vliegstatus.</span>
+        <span id="last-updated" style="font-size: 0.85rem; opacity: 0.85;"></span>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <div class="card-title">Windsnelheid</div>
+            <div class="card-value" id="wind-speed">-- m/s</div>
+            <div class="card-sub" id="wind-dir">Windrichting: --</div>
+          </div>
+          <div id="wind-badge" class="badge badge-ok">Max limiet: 12 m/s</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">Windstoten (Gusts)</div>
+            <div class="card-value" id="wind-gusts">-- m/s</div>
+            <div class="card-sub">Belangrijk boven open duinen & zee</div>
+          </div>
+          <div id="gust-badge" class="badge badge-ok">Controleren...</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">Kp-Index (Geomagnetisch)</div>
+            <div class="card-value" id="kp-index">--</div>
+            <div class="card-sub">GPS & Kompas betrouwbaarheid (0–9)</div>
+          </div>
+          <div id="kp-badge" class="badge badge-ok">Controleren...</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">Relatieve Luchtvochtigheid</div>
+            <div class="card-value" id="humidity">-- %</div>
+            <div class="card-sub">Boven 85% kans op mist/condens</div>
+          </div>
+          <div id="humidity-badge" class="badge badge-ok">Controleren...</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">Dauwpunt & Temperatuur</div>
+            <div class="card-value" id="dewpoint">-- °C</div>
+            <div class="card-sub" id="temp-display">Luchttemperatuur: -- °C</div>
+          </div>
+          <div id="dewpoint-badge" class="badge badge-ok">Spread: -- °C</div>
+        </div>
+      </div>
+
+      <!-- KNMI Neerslagradar op de weerpagina -->
+      <div class="section-box">
+        <h2>KNMI Neerslagradar – Katwijk aan Zee</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Gebruik de officiële <a href="https://www.knmi.nl/nederland-nu/weer/actueel-weer/neerslagradar" target="_blank" rel="noopener" style="color: var(--primary);">KNMI Neerslagradar</a> voor de actuele radarbeelden van het KNMI (inclusief opties voor wind in m/s, temperatuur en bliksem), en bekijk hieronder de satellietkaart gecentreerd op Katwijk aan Zee:
+        </p>
+        <div class="source-links">
+          <a href="https://www.knmi.nl/nederland-nu/weer/actueel-weer/neerslagradar" target="_blank" rel="noopener">Open KNMI Neerslagradar ↗</a>
+          <a href="https://dataverkenner.knmi.nl/metingen/wind" target="_blank" rel="noopener">KNMI Dataverkenner (Wind m/s) ↗</a>
+          <a href="https://dataplatform.knmi.nl/" target="_blank" rel="noopener">KNMI Data Platform ↗</a>
+        </div>
+
+        <div id="map-radar" class="map-container"></div>
+      </div>
+
+      <div class="section-box">
+        <h2>KNMI-waarnemingen voor Katwijk invoeren</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Vul de actuele KNMI-waarden in (in <strong>m/s</strong>, °C, % en Kp) om de vliegstatus en het dauwpunt direct door te rekenen:
+        </p>
+        <div class="manual-grid">
+          <div class="field">
+            <label for="in-wind">Windsnelheid (m/s)</label>
+            <input type="number" step="0.1" id="in-wind" value="6.5" />
+          </div>
+          <div class="field">
+            <label for="in-gust">Windstoten (m/s)</label>
+            <input type="number" step="0.1" id="in-gust" value="9.0" />
+          </div>
+          <div class="field">
+            <label for="in-temp">Temperatuur (°C)</label>
+            <input type="number" step="0.1" id="in-temp" value="9.0" />
+          </div>
+          <div class="field">
+            <label for="in-hum">Luchtvochtigheid (%)</label>
+            <input type="number" step="1" min="0" max="100" id="in-hum" value="78" />
+          </div>
+          <div class="field">
+            <label for="in-kp">Kp-Index (0–9)</label>
+            <input type="number" step="0.1" min="0" max="9" id="in-kp" value="2.0" />
+          </div>
+          <div class="field">
+            <button class="action-btn" style="width: 100%;" onclick="applyManualWeather()">Bereken vliegstatus</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Vliegveiligheid richtlijnen:</strong> De maximale windsnelheid is ingesteld op <strong>12 m/s</strong>. Als het verschil tussen luchttemperatuur en dauwpunt (<em>spread</em>) klein is (kleiner dan of gelijk aan 2,0 °C), is er kans op condens- of ijsvorming op de propellers. Een <strong>Kp-index van 5 of hoger</strong> kan GPS-afwijkingen geven.
+      </div>
+    </section>
+
+    <!-- PAGINA 2: NO-FLY ZONES -->
+    <section id="page-nofly" class="page">
+      <h1>No-Fly Zones – Regio Katwijk (Zuid-Holland)</h1>
+      <p class="subtitle">Satellietbeeld met overzicht van luchtruimbeperkingen, CTR-zones en natuurgebieden rondom Katwijk.</p>
+
+      <div class="legend" style="background: var(--surface); margin-bottom: 1rem;">
+        <div class="legend-item"><span class="dot" style="background: rgba(239, 68, 68, 0.6); border: 2px solid #ef4444;"></span> Verboden / Strikte No-Fly Zone</div>
+        <div class="legend-item"><span class="dot" style="background: rgba(245, 158, 11, 0.5); border: 2px solid #f59e0b;"></span> Beperkt / Natura 2000 / Hoogtelimiet</div>
+        <div class="legend-item"><span class="dot" style="background: rgba(56, 189, 248, 0.5); border: 2px solid #38bdf8;"></span> Referentiepunt Katwijk aan Zee</div>
+      </div>
+
+      <div id="map-nofly" class="map-container"></div>
+
+      <div class="info-box">
+        <strong>Let op (Wettelijke controle):</strong> Raadpleeg voor vertrek altijd de officiële luchtvaartkaart van Nederland via <a href="https://www.godrone.nl" target="_blank" rel="noopener">GoDrone.nl</a>.
+      </div>
+    </section>
+
+    <!-- PAGINA 3: NOTAMS -->
+    <section id="page-notams" class="page">
+      <h1>Actuele NOTAMs – Regio Katwijk (Zuid-Holland)</h1>
+      <p class="subtitle">Satellietbeeld met tijdelijke luchtruimbeperkingen, oefengebieden en waarschuwingen.</p>
+
+      <div id="map-notams" class="map-container"></div>
+
+      <div class="notam-list">
+        <div class="notam-item">
+          <h3>NOTAM-01: Kuststrook Katwijk – Noordwijk (Laagvliegroute / Kustwacht)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            <strong>Status:</strong> Actief • <strong>Hoogte:</strong> SFC – 500 ft AMSL<br />
+            Regelmatige patrouillevluchten van Kustwacht en SAR-helikopters langs de kustlijn.
+          </p>
+        </div>
+
+        <div class="notam-item">
+          <h3>NOTAM-02: Voormalig Vliegkamp Valkenburg / N206 Corridor</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            <strong>Status:</strong> Tijdelijke restrictie / Testvluchten • <strong>Hoogte:</strong> SFC – 400 ft AGL<br />
+            Verhoogde activiteit van onbemande testvluchten en drone-corridors rondom Unmanned Valley (Valkenburg).
+          </p>
+        </div>
+
+        <div class="notam-item">
+          <h3>NOTAM-03: LUMC Leiden Helipad – Naderingstraject</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            <strong>Status:</strong> Permanent / H24 • <strong>Straal:</strong> 2 km rondom helidek<br />
+            Traumahelikopter (Lifeliner) naderingen vanuit westelijke richting.
+          </p>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top: 1rem;">
+        <strong>Officiële NOTAM-bron:</strong> Controleer actuele uren en tijdelijke TFR's via <a href="https://www.lvnl.nl/diensten/informatie-voor-dronevliegers" target="_blank" rel="noopener">LVNL Drone-informatie</a> of <a href="https://www.godrone.nl" target="_blank" rel="noopener">GoDrone</a>.
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    const KATWIJK_COORDS = [52.2036, 4.3986];
+    const MAX_WIND_MS = 12.0;
+
+    let noFlyMap = null;
+    let notamMap = null;
+    let radarMap = null;
+
+    function createSatelliteLayer() {
+      return L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles © Esri',
+          maxZoom: 19
+        }
+      );
+    }
+
+    function showPage(pageId, btnElement) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById('page-' + pageId).classList.add('active');
+      btnElement.classList.add('active');
+
+      if (pageId === 'weather') {
+        initRadarMap();
+        setTimeout(() => radarMap.invalidateSize(), 100);
+      } else if (pageId === 'nofly') {
+        initNoFlyMap();
+        setTimeout(() => noFlyMap.invalidateSize(), 100);
+      } else if (pageId === 'notams') {
+        initNotamMap();
+        setTimeout(() => notamMap.invalidateSize(), 100);
+      }
+    }
+
+    function calculateDewPoint(tempC, humidity) {
+      const a = 17.27;
+      const b = 237.7;
+      const clampedHum = Math.max(1, Math.min(100, humidity));
+      const alpha = ((a * tempC) / (b + tempC)) + Math.log(clampedHum / 100.0);
+      return (b * alpha) / (a - alpha);
+    }
+
+    function renderWeatherMetrics({ windSpeed, windGusts, windDirText, temp, humidity, kpValue, sourceLabel }) {
+      const banner = document.getElementById('flight-status-banner');
+      const statusText = document.getElementById('flight-status-text');
+      const dewPoint = calculateDewPoint(temp, humidity);
+      const spread = (temp - dewPoint).toFixed(1);
+
+      document.getElementById('wind-speed').textContent = `${windSpeed.toFixed(1)} m/s`;
+      document.getElementById('wind-dir').textContent = `Windrichting: ${windDirText}`;
+      document.getElementById('wind-gusts').textContent = `${windGusts.toFixed(1)} m/s`;
+      document.getElementById('humidity').textContent = `${Math.round(humidity)} %`;
+      document.getElementById('dewpoint').textContent = `${dewPoint.toFixed(1)} °C`;
+      document.getElementById('temp-display').textContent = `Luchttemperatuur: ${temp.toFixed(1)} °C`;
+      document.getElementById('kp-index').textContent = kpValue.toFixed(1);
+
+      const windBadge = document.getElementById('wind-badge');
+      if (windSpeed > MAX_WIND_MS) {
+        windBadge.className = 'badge badge-danger';
+        windBadge.textContent = `TE HARD (> ${MAX_WIND_MS} m/s)`;
+      } else if (windSpeed > 9.0) {
+        windBadge.className = 'badge badge-warn';
+        windBadge.textContent = `Matig/Krachtig (Limiet: ${MAX_WIND_MS} m/s)`;
+      } else {
+        windBadge.className = 'badge badge-ok';
+        windBadge.textContent = `Veilig (<= ${MAX_WIND_MS} m/s)`;
+      }
+
+      const gustBadge = document.getElementById('gust-badge');
+      if (windGusts > MAX_WIND_MS) {
+        gustBadge.className = 'badge badge-danger';
+        gustBadge.textContent = `Windstoten > ${MAX_WIND_MS} m/s!`;
+      } else {
+        gustBadge.className = 'badge badge-ok';
+        gustBadge.textContent = 'Windstoten binnen limiet';
+      }
+
+      const humBadge = document.getElementById('humidity-badge');
+      if (humidity >= 90) {
+        humBadge.className = 'badge badge-danger';
+        humBadge.textContent = 'Hoge kans op mist/vocht';
+      } else if (humidity >= 80) {
+        humBadge.className = 'badge badge-warn';
+        humBadge.textContent = 'Vochtige lucht';
+      } else {
+        humBadge.className = 'badge badge-ok';
+        humBadge.textContent = 'Goed zicht / droog';
+      }
+
+      const dewBadge = document.getElementById('dewpoint-badge');
+      if (parseFloat(spread) <= 2.0) {
+        dewBadge.className = 'badge badge-danger';
+        dewBadge.textContent = `Spread: ${spread} °C (Condensgevaar!)`;
+      } else if (parseFloat(spread) <= 4.0) {
+        dewBadge.className = 'badge badge-warn';
+        dewBadge.textContent = `Spread: ${spread} °C (Let op vocht)`;
+      } else {
+        dewBadge.className = 'badge badge-ok';
+        dewBadge.textContent = `Spread: ${spread} °C (Veilig)`;
+      }
+
+      const kpBadge = document.getElementById('kp-badge');
+      if (kpValue >= 5) {
+        kpBadge.className = 'badge badge-danger';
+        kpBadge.textContent = 'Zonnestorm! GPS-storing mogelijk';
+      } else if (kpValue >= 4) {
+        kpBadge.className = 'badge badge-warn';
+        kpBadge.textContent = 'Verhoogde activiteit (Kp 4)';
+      } else {
+        kpBadge.className = 'badge badge-ok';
+        kpBadge.textContent = 'Stabiel GPS-signaal';
+      }
+
+      if (windSpeed > MAX_WIND_MS || windGusts > MAX_WIND_MS + 2) {
+        banner.className = 'status-banner status-nogo';
+        statusText.textContent = `🛑 NIET VLIEGEN – Windsnelheid of windstoten overschrijden de limiet van ${MAX_WIND_MS} m/s.`;
+      } else if (windGusts > MAX_WIND_MS || kpValue >= 5 || parseFloat(spread) <= 2.0) {
+        banner.className = 'status-banner status-caution';
+        statusText.textContent = '⚠️ VLIEG MET VOORZICHTIGHEID – Let op windstoten, dauwpunt of Kp-index.';
+      } else {
+        banner.className = 'status-banner status-go';
+        statusText.textContent = '✅ GOED VLIEGWEER – Alle waardes liggen binnen veilige limieten voor Katwijk aan Zee.';
+      }
+
+      const now = new Date();
+      document.getElementById('last-updated').textContent =
+        `${sourceLabel} • ${now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    function applyManualWeather() {
+      const windSpeed = parseFloat(document.getElementById('in-wind').value) || 0;
+      const windGusts = parseFloat(document.getElementById('in-gust').value) || 0;
+      const temp = parseFloat(document.getElementById('in-temp').value) || 0;
+      const humidity = parseFloat(document.getElementById('in-hum').value) || 0;
+      const kpValue = parseFloat(document.getElementById('in-kp').value) || 0;
+
+      renderWeatherMetrics({
+        windSpeed,
+        windGusts,
+        windDirText: 'KNMI',
+        temp,
+        humidity,
+        kpValue,
+        sourceLabel: 'Bron: KNMI'
+      });
+    }
+
+    function initRadarMap() {
+      if (radarMap) return;
+
+      radarMap = L.map('map-radar').setView([52.2036, 4.3750], 10);
+      createSatelliteLayer().addTo(radarMap);
+
+      L.circleMarker(KATWIJK_COORDS, {
+        radius: 8,
+        color: '#f8fafc',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.95
+      }).addTo(radarMap).bindPopup('<strong>Katwijk aan Zee</strong><br>Open de KNMI Neerslagradar voor actuele neerslagecho\'s.');
+    }
+
+    function initNoFlyMap() {
+      if (noFlyMap) return;
+
+      noFlyMap = L.map('map-nofly').setView([52.2036, 4.4150], 12);
+      createSatelliteLayer().addTo(noFlyMap);
+
+      L.circleMarker(KATWIJK_COORDS, {
+        radius: 8,
+        color: '#38bdf8',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.9
+      }).addTo(noFlyMap).bindPopup('<strong>Katwijk aan Zee</strong><br>Referentielocatie');
+
+      L.polygon([
+        [52.208, 4.398],
+        [52.226, 4.415],
+        [52.222, 4.432],
+        [52.205, 4.412]
+      ], {
+        color: '#f59e0b',
+        fillColor: '#f59e0b',
+        fillOpacity: 0.35
+      }).addTo(noFlyMap).bindPopup('<strong>Natura 2000: Coepelduynen</strong><br>Beperkte zone.');
+
+      L.polygon([
+        [52.195, 4.388],
+        [52.192, 4.410],
+        [52.160, 4.385],
+        [52.165, 4.360]
+      ], {
+        color: '#f59e0b',
+        fillColor: '#f59e0b',
+        fillOpacity: 0.35
+      }).addTo(noFlyMap).bindPopup('<strong>Natura 2000: Berkheide & Meijendel</strong><br>Kwetsbaar duingebied & waterwinning.');
+
+      L.polygon([
+        [52.238, 4.410],
+        [52.265, 4.430],
+        [52.265, 4.520],
+        [52.235, 4.500]
+      ], {
+        color: '#ef4444',
+        fillColor: '#ef4444',
+        fillOpacity: 0.35
+      }).addTo(noFlyMap).bindPopup('<strong>CTR Schiphol</strong><br>Gecontroleerd luchtruim.');
+
+      L.circle([52.1665, 4.4775], {
+        radius: 1500,
+        color: '#ef4444',
+        fillColor: '#ef4444',
+        fillOpacity: 0.35
+      }).addTo(noFlyMap).bindPopup('<strong>Helihaven LUMC Leiden</strong><br>No-Fly Zone.');
+    }
+
+    function initNotamMap() {
+      if (notamMap) return;
+
+      notamMap = L.map('map-notams').setView([52.1950, 4.4200], 12);
+      createSatelliteLayer().addTo(notamMap);
+
+      L.polygon([
+        [52.230, 4.405],
+        [52.230, 4.418],
+        [52.175, 4.380],
+        [52.175, 4.368]
+      ], {
+        color: '#ef4444',
+        fillColor: '#ef4444',
+        fillOpacity: 0.3,
+        dashArray: '6, 6'
+      }).addTo(notamMap).bindPopup('<strong>NOTAM-01: Kuststrook Katwijk</strong><br>SAR / Kustwacht patrouillezone.');
+
+      L.circle([52.1700, 4.4250], {
+        radius: 1800,
+        color: '#f59e0b',
+        fillColor: '#f59e0b',
+        fillOpacity: 0.35
+      }).addTo(notamMap).bindPopup('<strong>NOTAM-02: Valkenburg / Unmanned Valley</strong><br>Testvluchten en corridors.');
+
+      L.circle([52.1665, 4.4775], {
+        radius: 2000,
+        color: '#ef4444',
+        fillColor: '#ef4444',
+        fillOpacity: 0.3
+      }).addTo(notamMap).bindPopup('<strong>NOTAM-03: LUMC Helipad Corridor</strong><br>H24 medische vluchten.');
+    }
+
+    applyManualWeather();
+    initRadarMap();
+  </script>
+</body>
+</html>
