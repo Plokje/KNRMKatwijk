@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Vliegbewegingen — Katwijk &amp; Nederland Radar</title>
+
+  <!-- Inter & JetBrains Mono lettertypen voor radar- en luchtvaarttypografie -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            radar: {
+              bg: '#060a12',
+              panel: '#0c1322',
+              card: '#111b2e',
+              border: '#1e2f4d',
+              accent: '#22d3ee',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+            },
+          },
+          backgroundImage: {
+            'radar-grid':
+              'linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px)',
+          },
+          backgroundSize: {
+            'radar-grid': '36px 36px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtiele radar-sweep en vloeiende overgangen */
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .animate-radar-dot {
+      animation: pulseSlow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    /* Aangepaste scrollbar voor donkere radar-stijl */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060a12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2f4d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2b436e;
+    }
+  </style>
+</head>
+
+<body class="bg-radar-bg text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+  <!-- Hoofdwrapper met flex-kolom zodat het radar-hoofdgedeelte mooi opent -->
+  <div class="min-h-screen flex flex-col bg-radar-grid">
+
+    <!-- Strakke Navigatiebalk -->
+    <header class="sticky top-0 z-40 w-full bg-radar-panel/90 backdrop-blur-md border-b border-radar-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-3">
+          <!-- Merk / Titel -->
+          <a href="#radar-sectie" class="flex items-center gap-3 group min-w-0">
+            <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 shrink-0 group-hover:border-cyan-400/60 transition">
+              <!-- Radar / Vliegtuig SVG icoon -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+              </svg>
+              <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm sm:text-base tracking-tight text-white truncate">
+                  Katwijk &amp; NL Luchtverkeer
+                </span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  ADS-B LIVE
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 truncate">
+                Bronkaart: globe.airplanes.live
+              </p>
+            </div>
+          </a>
+
+          <!-- Desktop Navigatie -->
+          <nav class="hidden md:flex items-center gap-1" aria-label="Hoofdnavigatie">
+            <a href="#radar-sectie" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-cyan-300 hover:bg-white/5 transition">
+              Live Kaart
+            </a>
+            <a href="#regios" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-cyan-300 hover:bg-white/5 transition">
+              Regio's
+            </a>
+            <a href="#adsb-uitleg" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-cyan-300 hover:bg-white/5 transition">
+              ADS-B &amp; Legenda
+            </a>
+          </nav>
+
+          <!-- Actieknoppen rechts -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="btn-reload-iframe"
+              type="button"
+              title="Kaart opnieuw laden"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-radar-card hover:bg-slate-800 text-slate-200 border border-radar-border transition cursor-pointer"
+            >
+              <svg id="icon-reload" class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              <span class="hidden sm:inline">Herlaad</span>
+            </button>
+
+            <a
+              id="btn-external-header"
+              href="https://globe.airplanes.live/?lat=52.1992&lon=4.4134&zoom=10"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-sm shadow-cyan-500/20 transition"
+            >
+              <span>Open extern</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+
+            <!-- Mobiel menu knop -->
+            <button
+              id="btn-mobile-menu"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="Menu openen of sluiten"
+              class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-radar-card hover:bg-slate-800 text-slate-200 border border-radar-border transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Uitklapbaar mobiel menu -->
+        <div id="mobile-nav" class="hidden md:hidden pb-3 pt-1 border-t border-radar-border/70 space-y-1">
+          <a href="#radar-sectie" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">Live Kaart</a>
+          <a href="#regios" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">Regio's</a>
+          <a href="#adsb-uitleg" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/5">ADS-B &amp; Legenda</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hoofdgedeelte met Radar-kaart -->
+    <main class="flex-1">
+      <section id="radar-sectie" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6">
+        <!-- Compacte status- en regio-balk boven de kaart -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-radar-card border border-radar-border text-slate-200">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-radar-dot"></span>
+              <span>Actieve focus:</span>
+              <strong id="active-region-label" class="text-cyan-300 font-semibold">Katwijk &amp; Kust</strong>
+            </span>
+            <span id="iframe-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-radar-card border border-radar-border text-slate-400 font-mono text-xs">
+              Kaart initialiseren...
+            </span>
+          </div>
+
+          <!-- Snelle regio-switcher direct boven de kaart -->
+          <div id="regios" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Snelle regio-keuze">
+            <button
+              type="button"
+              data-region-key="katwijk"
+              class="region-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-cyan-500/20 text-cyan-200 border-cyan-400/60"
+            >
+              Katwijk &amp; Kust
+            </button>
+            <button
+              type="button"
+              data-region-key="schiphol_randstad"
+              class="region-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-radar-card text-slate-300 border-radar-border hover:border-cyan-400/40 hover:text-white"
+            >
+              Schiphol &amp; Randstad
+            </button>
+            <button
+              type="button"
+              data-region-key="heel_nederland"
+              class="region-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-radar-card text-slate-300 border-radar-border hover:border-cyan-400/40 hover:text-white"
+            >
+              Heel Nederland
+            </button>
+          </div>
+        </div>
+
+        <!-- Heldere uitleg dat de iframe de kaart laadt -->
+        <p class="text-xs sm:text-sm text-slate-400 mb-3 leading-relaxed">
+          Hieronder wordt de interactieve live-radar van <span class="text-slate-200 font-medium">globe.airplanes.live</span> via een <code class="font-mono text-cyan-300 bg-cyan-950/60 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> geladen met standaardfocus op Katwijk en de kuststrook richting Schiphol, Leiden en Den Haag. Als de externe website inbedden blokkeert of traag reageert, verschijnt automatisch een fallback met directe link.
+        </p>
+
+        <!-- Volledig scherm / hoofdgedeelte container voor de iframe -->
+        <div class="relative w-full h-[76vh] min-h-[500px] max-h-[920px] rounded-2xl overflow-hidden bg-radar-panel border border-radar-border shadow-2xl shadow-black/60">
+
+          <!-- Laadoverlay zolang de iframe laadt -->
+          <div id="iframe-loading-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-radar-panel/95 backdrop-blur-sm p-6 text-center transition-opacity duration-300">
+            <div class="relative w-16 h-16 mb-4 flex items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-500/10">
+              <div class="w-10 h-10 rounded-full border-2 border-t-cyan-400 border-r-cyan-400/30 border-b-transparent border-l-transparent animate-spin"></div>
+            </div>
+            <h1 class="text-base sm:text-lg font-semibold text-white mb-1">
+              Radar-kaart wordt geladen...
+            </h1>
+            <p id="loading-detail-text" class="text-xs sm:text-sm text-slate-400 max-w-md mb-4">
+              Verbinding maken met globe.airplanes.live voor Katwijk &amp; Kust (52.1992, 4.4134).
+            </p>
+            <button
+              id="btn-show-fallback-now"
+              type="button"
+              class="text-xs text-cyan-300 hover:text-cyan-200 underline underline-offset-4 cursor-pointer"
+            >
+              Duurt het te lang? Toon directe externe opties
+            </button>
+          </div>
+
+          <!-- Duidelijke melding / fallback bij blokkade (X-Frame-Options / CSP) of time-out -->
+          <div id="iframe-fallback-panel" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-radar-bg/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+            <div class="max-w-xl w-full rounded-2xl bg-radar-card border border-amber-400/40 p-6 sm:p-8 shadow-2xl">
+              <div class="flex items-start gap-4 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1.5">
+                    Inbedden mogelijk geblokkeerd
+                  </span>
+                  <h2 class="text-lg sm:text-xl font-bold text-white">
+                    De kaart kon niet binnen het frame worden weergegeven
+                  </h2>
+                </div>
+              </div>
+
+              <p id="fallback-reason-text" class="text-sm text-slate-300 leading-relaxed mb-4">
+                Externe websites kunnen het tonen in een <code class="font-mono text-amber-200">&lt;iframe&gt;</code> verhinderen via beveiligingsheaders zoals <strong class="text-white">X-Frame-Options</strong> of <strong class="text-white">Content-Security-Policy (frame-ancestors)</strong>, of het laden duurde langer dan verwacht.
+              </p>
+
+              <div class="rounded-xl bg-radar-panel border border-radar-border p-4 mb-6 text-xs text-slate-400 space-y-1.5">
+                <div class="flex justify-between gap-2">
+                  <span>Geselecteerde regio:</span>
+                  <span id="fallback-region-name" class="font-mono text-cyan-300">Katwijk &amp; Kust (52.20°N, 4.41°E)</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span>Doel-URL:</span>
+                  <span id="fallback-target-url" class="font-mono text-slate-200 truncate max-w-[260px] sm:max-w-sm">https://globe.airplanes.live/?lat=52.1992&amp;lon=4.4134&amp;zoom=10</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <a
+                  id="btn-external-fallback"
+                  href="https://globe.airplanes.live/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition"
+                >
+                  <span>Open kaart in nieuw tabblad</span>
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                </a>
+
+                <button
+                  id="btn-retry-iframe"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium bg-radar-panel hover:bg-slate-800 text-slate-200 border border-radar-border transition cursor-pointer"
+                >
+                  <span>Opnieuw proberen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- De ingebedde iframe van globe.airplanes.live -->
+          <iframe
+            id="airplanes-iframe"
+            src="https://globe.airplanes.live/?lat=52.1992&lon=4.4134&zoom=10"
+            title="Live vliegbewegingen kaart — globe.airplanes.live"
+            class="w-full h-full border-0 bg-radar-bg"
+            loading="eager"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- Compacte contextblokken over vliegroutes rondom Katwijk, kust en Schiphol -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-radar-border/60">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Vliegroutes &amp; Regio's</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+              Vliegverkeer rondom Katwijk, de kust en Schiphol
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Schakel direct met de kaart-iframe op de gewenste schaal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Contextblok 1: Katwijk & Kust -->
+          <article class="rounded-2xl bg-radar-card border border-radar-border hover:border-cyan-400/50 p-5 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-semibold text-white text-base">Katwijk &amp; Kust</h3>
+                <span class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-md">Kuststrook</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                Rond Katwijk (52.1992°N, 4.4134°E) passeren toestellen op de kuststrook tussen Den Haag en de omgeving van Leiden, met regelmatige naderingen en vertrekken richting Schiphol en laagvliegend kust- en helikopterverkeer boven de Noordzee.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-radar-border/70">
+              <span class="text-[11px] font-mono text-slate-400">52.20°N, 4.41°E &middot; zoom 10</span>
+              <button
+                type="button"
+                data-region-key="katwijk"
+                class="region-card-btn text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Focus kaart</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Contextblok 2: Schiphol & Randstad -->
+          <article class="rounded-2xl bg-radar-card border border-radar-border hover:border-cyan-400/50 p-5 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-semibold text-white text-base">Schiphol &amp; Randstad</h3>
+                <span class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-md">EHAM / TMA</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                Overzicht van de drukke aanvlieg- en vertrekroutes rond Amsterdam Airport Schiphol, de regio Leiden en Den Haag en het overige Randstedelijke luchtruim waar toestellen dalen of stijgen.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-radar-border/70">
+              <span class="text-[11px] font-mono text-slate-400">52.31°N, 4.76°E &middot; zoom 9</span>
+              <button
+                type="button"
+                data-region-key="schiphol_randstad"
+                class="region-card-btn text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Focus kaart</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Contextblok 3: Heel Nederland -->
+          <article class="rounded-2xl bg-radar-card border border-radar-border hover:border-cyan-400/50 p-5 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-semibold text-white text-base">Heel Nederland</h3>
+                <span class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-md">Landelijk</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                Breed overzicht over Nederland met hogevluchtroutes, regionale luchthavens en verkeer langs de kust en over het binnenland in het Amsterdamse vluchtinformatiegebied.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-radar-border/70">
+              <span class="text-[11px] font-mono text-slate-400">52.13°N, 5.29°E &middot; zoom 8</span>
+              <button
+                type="button"
+                data-region-key="heel_nederland"
+                class="region-card-btn text-xs font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Focus kaart</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Beknopte Legenda & Uitleg over ADS-B-data -->
+      <section id="adsb-uitleg" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-radar-border/60">
+        <div class="mb-6">
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Telemetrie &amp; Radarbegrippen</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Beknopte uitleg over ADS-B-data
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+            <strong class="text-slate-200">ADS-B</strong> (<em>Automatic Dependent Surveillance–Broadcast</em>) is een technologie waarbij vliegtuigen via GPS hun eigen positie bepalen en periodiek uitzenden op 1090 MHz, samen met vlucht- en bewegingsgegevens die door grondontvangers worden verzameld.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <!-- Hoogte -->
+          <div class="rounded-2xl bg-radar-card border border-radar-border p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+              <h3 class="font-semibold text-white text-sm uppercase tracking-wide font-mono">Hoogte (Altitude)</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Geeft aan hoe hoog een toestel vliegt, meestal in <span class="font-mono text-slate-200">voeten (ft)</span> of als <span class="font-mono text-slate-200">Flight Level (FL)</span> (bijv. FL350 = ca. 35.000 ft). Ook stijgen of dalen (<em>vertical rate</em>) is vaak zichtbaar.
+            </p>
+          </div>
+
+          <!-- Snelheid -->
+          <div class="rounded-2xl bg-radar-card border border-radar-border p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <h3 class="font-semibold text-white text-sm uppercase tracking-wide font-mono">Snelheid (Speed)</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              In de luchtvaart wordt snelheid veelal uitgedrukt in <span class="font-mono text-slate-200">knopen (kt)</span> (1 knoop = 1,852 km/u). Dit kan de grondsnelheid ten opzichte van het aardoppervlak of luchtsnelheid betreffen.
+            </p>
+          </div>
+
+          <!-- Koers -->
+          <div class="rounded-2xl bg-radar-card border border-radar-border p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+              <h3 class="font-semibold text-white text-sm uppercase tracking-wide font-mono">Koers (Track / Heading)</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              De vliegrichting in graden van <span class="font-mono text-slate-200">000° tot 360°</span> (000°/360° = noord, 090° = oost, 180° = zuid, 270° = west), waarmee het vliegtuig-icoon op de kaart wordt gedraaid.
+            </p>
+          </div>
+
+          <!-- Callsign -->
+          <div class="rounded-2xl bg-radar-card border border-radar-border p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
+              <h3 class="font-semibold text-white text-sm uppercase tracking-wide font-mono">Callsign (Vluchtcode)</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              De roepnaam of vluchtidentificatie die het toestel uitzendt, zoals een luchtvaartmaatschappij-code met vluchtnummer (bijv. <span class="font-mono text-slate-200">KLM1234</span>) of registratiekenmerk.
+            </p>
+          </div>
+        </div>
+
+        <!-- Compacte Legenda-strook -->
+        <div class="rounded-2xl bg-radar-panel border border-radar-border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 shrink-0">
+            Radar Legenda (indicatief)
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-emerald-400"></span>
+              <span>Laag verkeer / nadering &amp; vertrek</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-cyan-400"></span>
+              <span>Klimmend / middelste hoogten</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-amber-400"></span>
+              <span>Kruishoogte / bijzon­dere status</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-1 rounded-full bg-slate-400"></span>
+              <span>Vliegspoor (recente ADS-B posities)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compacte Footer -->
+    <footer class="bg-radar-panel border-t border-radar-border mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="text-center sm:text-left">
+          <p class="text-slate-300 font-medium">
+            Katwijk &amp; Nederland Live Vliegbewegingen
+          </p>
+          <p class="mt-0.5">
+            Kaartweergave via ingebedde bron:
+            <a href="https://globe.airplanes.live/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">
+              globe.airplanes.live
+            </a>
+            &middot; ADS-B-data is indicatief en niet bestemd voor luchtvaartnavigatie.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 shrink-0">
+          <a href="#radar-sectie" class="hover:text-white transition">Naar kaart</a>
+          <a href="#adsb-uitleg" class="hover:text-white transition">ADS-B info</a>
+          <a
+            id="btn-external-footer"
+            href="https://globe.airplanes.live/?lat=52.1992&lon=4.4134&zoom=10"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-cyan-400 hover:text-cyan-300 font-medium transition"
+          >
+            Externe kaart &nearr;
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactieve logica voor regio's, iframe-status en fallback -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Voorgedefinieerde regio's met coördinaten en zoomniveau voor globe.airplanes.live
+      const REGIONS = {
+        katwijk: {
+          key: 'katwijk',
+          label: 'Katwijk & Kust',
+          coordsText: '52.20°N, 4.41°E',
+          url: 'https://globe.airplanes.live/?lat=52.1992&lon=4.4134&zoom=10',
+        },
+        schiphol_randstad: {
+          key: 'schiphol_randstad',
+          label: 'Schiphol & Randstad',
+          coordsText: '52.31°N, 4.76°E',
+          url: 'https://globe.airplanes.live/?lat=52.3086&lon=4.7639&zoom=9',
+        },
+        heel_nederland: {
+          key: 'heel_nederland',
+          label: 'Heel Nederland',
+          coordsText: '52.13°N, 5.29°E',
+          url: 'https://globe.airplanes.live/?lat=52.1326&lon=5.2913&zoom=8',
+        },
+      };
+
+      // DOM-elementen ophalen
+      const iframeEl = document.getElementById('airplanes-iframe');
+      const loadingOverlayEl = document.getElementById('iframe-loading-overlay');
+      const loadingDetailEl = document.getElementById('loading-detail-text');
+      const fallbackPanelEl = document.getElementById('iframe-fallback-panel');
+      const fallbackReasonEl = document.getElementById('fallback-reason-text');
+      const fallbackRegionNameEl = document.getElementById('fallback-region-name');
+      const fallbackTargetUrlEl = document.getElementById('fallback-target-url');
+      const externalFallbackLinkEl = document.getElementById('btn-external-fallback');
+      const externalHeaderLinkEl = document.getElementById('btn-external-header');
+      const externalFooterLinkEl = document.getElementById('btn-external-footer');
+      const activeRegionLabelEl = document.getElementById('active-region-label');
+      const statusPillEl = document.getElementById('iframe-status-pill');
+      const reloadBtnEl = document.getElementById('btn-reload-iframe');
+      const retryBtnEl = document.getElementById('btn-retry-iframe');
+      const showFallbackNowBtnEl = document.getElementById('btn-show-fallback-now');
+      const mobileMenuBtnEl = document.getElementById('btn-mobile-menu');
+      const mobileNavEl = document.getElementById('mobile-nav');
+      const regionButtons = document.querySelectorAll('.region-btn');
+      const regionCardButtons = document.querySelectorAll('.region-card-btn');
+
+      let currentRegion = REGIONS.katwijk;
+      let loadTimeoutId = null;
+      let hasLoadedIframe = false;
+
+      // Time-out in milliseconden voordat we aannemen dat inbedden geblokkeerd is of vastloopt
+      const LOAD_TIMEOUT_MS = 8500;
+
+      /**
+       * Werkt de actieve knopstijlen en externe links bij voor de gekozen regio.
+       */
+      function updateRegionUI(region) {
+        activeRegionLabelEl.textContent = region.label;
+        fallbackRegionNameEl.textContent = `${region.label} (${region.coordsText})`;
+        fallbackTargetUrlEl.textContent = region.url;
+
+        if (externalFallbackLinkEl) externalFallbackLinkEl.href = region.url;
+        if (externalHeaderLinkEl) externalHeaderLinkEl.href = region.url;
+        if (externalFooterLinkEl) externalFooterLinkEl.href = region.url;
+
+        regionButtons.forEach((btn) => {
+          const isActive = btn.dataset.regionKey === region.key;
+          btn.className = isActive
+            ? 'region-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
+            : 'region-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-radar-card text-slate-300 border-radar-border hover:border-cyan-400/40 hover:text-white';
+        });
+      }
+
+      /**
+       * Toont de duidelijke fallback-kaart (bijv. bij X-Frame-Options / CSP blokkade of time-out).
+       */
+      function showFallback(customReason) {
+        clearTimeout(loadTimeoutId);
+        loadingOverlayEl.classList.add('hidden');
+        fallbackPanelEl.classList.remove('hidden');
+
+        if (customReason) {
+          fallbackReasonEl.innerHTML = customReason;
+        }
+
+        statusPillEl.textContent = 'Fallback actief';
+        statusPillEl.className =
+          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-xs';
+      }
+
+      /**
+       * Probeert een toegankelijkheidscheck uit te voeren op de iframe nadat het load-event vuurt.
+       * Bij X-Frame-Options of CSP-blokkade toont de browser vaak een geblokkeerde pagina of lege frame.
+       */
+      function inspectIframeAfterLoad() {
+        clearTimeout(loadTimeoutId);
+        hasLoadedIframe = true;
+
+        try {
+          // Cross-origin toegang tot contentDocument zal bij een echte externe pagina een SecurityError geven
+          // (wat normaal is bij succesvolle cross-origin embed). Als contentDocument leeg is of op about:blank staat
+          // na een mislukte poging, kunnen we dat meenemen.
+          const doc = iframeEl.contentDocument;
+          if (doc && doc.body && doc.body.innerHTML.trim() === '' && iframeEl.src !== 'about:blank') {
+            showFallback(
+              'De externe kaart (<code class="font-mono text-amber-200">globe.airplanes.live</code>) leverde een leeg frame op. Mogelijk blokkeert de server inbedden via <strong class="text-white">X-Frame-Options</strong> of <strong class="text-white">Content-Security-Policy</strong>.'
+            );
+            return;
+          }
+        } catch (_securityErr) {
+          // Cross-origin SecurityError betekent doorgaans dat de externe pagina een document heeft geladen.
+        }
+
+        fallbackPanelEl.classList.add('hidden');
+        loadingOverlayEl.classList.add('hidden');
+
+        statusPillEl.textContent = 'Iframe geladen';
+        statusPillEl.className =
+          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-xs';
+      }
+
+      /**
+       * Laadt een specifieke regio in de iframe en start de laad-/blokkadebewaking.
+       */
+      function loadRegionInIframe(regionKey, forceReload = false) {
+        const targetRegion = REGIONS[regionKey] || REGIONS.katwijk;
+        currentRegion = targetRegion;
+        hasLoadedIframe = false;
+
+        updateRegionUI(targetRegion);
+
+        // Fallback verbergen en laadoverlay tonen
+        fallbackPanelEl.classList.add('hidden');
+        loadingOverlayEl.classList.remove('hidden');
+        loadingDetailEl.textContent = `Verbinding maken met globe.airplanes.live voor ${targetRegion.label}...`;
+
+        statusPillEl.textContent = 'Kaart laden...';
+        statusPillEl.className =
+          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-xs';
+
+        clearTimeout(loadTimeoutId);
+
+        // Start time-out voor het geval CSP/X-Frame-Options of netwerk het laden tegenhoudt zonder load-event
+        loadTimeoutId = window.setTimeout(() => {
+          if (!hasLoadedIframe) {
+            showFallback(
+              'Het inbedden van <code class="font-mono text-amber-200">globe.airplanes.live</code> in een <code class="font-mono text-amber-200">&lt;iframe&gt;</code> reageert niet binnen de verwachte tijd. Dit kan veroorzaakt worden door <strong class="text-white">X-Frame-Options</strong>, <strong class="text-white">Content-Security-Policy (frame-ancestors)</strong> of een trage verbinding.'
+            );
+          }
+        }, LOAD_TIMEOUT_MS);
+
+        try {
+          if (forceReload) {
+            // Forceer herladen van het iframe-document
+            iframeEl.src = 'about:blank';
+            window.requestAnimationFrame(() => {
+              iframeEl.src = targetRegion.url;
+            });
+          } else if (iframeEl.src !== targetRegion.url) {
+            iframeEl.src = targetRegion.url;
+          } else {
+            // Zelfde URL opnieuw triggeren via contentWindow.location.replace indien toegankelijk
+            iframeEl.src = targetRegion.url;
+          }
+        } catch (err) {
+          showFallback(
+            'Er trad een fout op bij het bijwerken van de kaart-iframe. Gebruik de knop hieronder om de kaart direct in een nieuw tabblad te openen.'
+          );
+        }
+      }
+
+      // Event listeners voor iframe load & error
+      iframeEl.addEventListener('load', inspectIframeAfterLoad);
+
+      iframeEl.addEventListener('error', () => {
+        showFallback(
+          'De browser meldde een fout tijdens het laden van de ingebedde kaart. De externe host blokkeert mogelijk <code class="font-mono text-amber-200">&lt;iframe&gt;</code> via <strong class="text-white">X-Frame-Options</strong> of <strong class="text-white">Content-Security-Policy</strong>.'
+        );
+      });
+
+      // Snelle regio-knoppen boven de kaart
+      regionButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.regionKey;
+          loadRegionInIframe(key, false);
+        });
+      });
+
+      // Regio-knoppen in de kaarten daaronder (scrollt soepel naar de radar)
+      regionCardButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.regionKey;
+          loadRegionInIframe(key, false);
+          const radarSection = document.getElementById('radar-sectie');
+          if (radarSection) {
+            radarSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      // Herlaad-knop in navigatiebalk
+      if (reloadBtnEl) {
+        reloadBtnEl.addEventListener('click', () => {
+          loadRegionInIframe(currentRegion.key, true);
+        });
+      }
+
+      // Opnieuw proberen knop in fallback-scherm
+      if (retryBtnEl) {
+        retryBtnEl.addEventListener('click', () => {
+          loadRegionInIframe(currentRegion.key, true);
+        });
+      }
+
+      // Directe optie om fallback te tonen tijdens lang laden
+      if (showFallbackNowBtnEl) {
+        showFallbackNowBtnEl.addEventListener('click', () => {
+          showFallback(
+            'U heeft gekozen voor directe externe weergave. Als <code class="font-mono text-amber-200">globe.airplanes.live</code> inbedden in een <code class="font-mono text-amber-200">&lt;iframe&gt;</code> blokkeert via <strong class="text-white">X-Frame-Options</strong> of <strong class="text-white">Content-Security-Policy</strong>, opent de kaart via onderstaande knop in een volwaardig tabblad.'
+          );
+        });
+      }
+
+      // Mobiel menu toggle
+      if (mobileMenuBtnEl && mobileNavEl) {
+        mobileMenuBtnEl.addEventListener('click', () => {
+          const isExpanded = mobileMenuBtnEl.getAttribute('aria-expanded') === 'true';
+          mobileMenuBtnEl.setAttribute('aria-expanded', String(!isExpanded));
+          mobileNavEl.classList.toggle('hidden');
+        });
+
+        // Sluit mobiel menu bij klikken op een link
+        mobileNavEl.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenuBtnEl.setAttribute('aria-expanded', 'false');
+            mobileNavEl.classList.add('hidden');
+          });
+        });
+      }
+
+      // Start initiële bewaking bij eerste laden
+      updateRegionUI(currentRegion);
+      loadTimeoutId = window.setTimeout(() => {
+        if (!hasLoadedIframe) {
+          showFallback(
+            'Het inbedden van <code class="font-mono text-amber-200">globe.airplanes.live</code> in een <code class="font-mono text-amber-200">&lt;iframe&gt;</code> duurde langer dan verwacht of wordt mogelijk geblokkeerd door <strong class="text-white">X-Frame-Options</strong> of <strong class="text-white">Content-Security-Policy (frame-ancestors)</strong>.'
+          );
+        }
+      }, LOAD_TIMEOUT_MS);
+    })();
+  </script>
+</body>
+</html>
