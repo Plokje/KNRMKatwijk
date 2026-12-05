@@ -58,11 +58,14 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
     .top-bar-left {
       display: flex;
       align-items: center;
       gap: 1.25rem;
+      flex-wrap: wrap;
     }
     .status-indicator {
       display: inline-flex;
@@ -96,7 +99,7 @@
     .header-container {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 1rem 1.5rem;
+      padding: 0.875rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -111,24 +114,24 @@
     .brand-icon {
       background: linear-gradient(135deg, #0284c7, #0f172a);
       color: white;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
       box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2);
     }
     .brand-text h1 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       color: var(--slate-900);
       letter-spacing: -0.01em;
     }
     .brand-text p {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--slate-600);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -136,15 +139,16 @@
     }
     nav.nav-links {
       display: flex;
-      gap: 1.25rem;
+      gap: 1rem;
       align-items: center;
+      flex-wrap: wrap;
     }
     nav.nav-links a {
       color: var(--slate-700);
       text-decoration: none;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
-      padding: 0.375rem 0.625rem;
+      padding: 0.35rem 0.6rem;
       border-radius: 6px;
       transition: all 0.15s ease;
     }
@@ -156,92 +160,17 @@
       background: var(--slate-900);
       color: white !important;
       font-weight: 600 !important;
-      padding: 0.5rem 1rem !important;
+      padding: 0.45rem 0.95rem !important;
       border-radius: 6px;
     }
     .header-cta:hover {
       background: var(--primary-dark) !important;
     }
 
-    /* Hero Section */
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      padding: 3rem 1.5rem 2.5rem;
-      border-bottom: 1px solid #334155;
-    }
-    .hero-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.8fr 1.2fr;
-      gap: 2.5rem;
-      align-items: center;
-    }
-    @media (max-width: 992px) {
-      .hero-container { grid-template-columns: 1fr; }
-    }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(2, 132, 199, 0.25);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #38bdf8;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      margin-bottom: 1rem;
-    }
-    .hero-title {
-      font-size: 2.25rem;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 1rem;
-      letter-spacing: -0.02em;
-    }
-    .hero-title span {
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-desc {
-      font-size: 1.05rem;
-      color: #cbd5e1;
-      margin-bottom: 1.75rem;
-      line-height: 1.6;
-    }
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 1.25rem;
-      backdrop-filter: blur(8px);
-    }
-    .stat-item h3 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 0.25rem;
-    }
-    .stat-item p {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-    }
-
-    /* Map Section */
+    /* Priority Top Map Section */
     .map-section {
       max-width: 1400px;
-      margin: -2rem auto 2.5rem;
+      margin: 1.25rem auto 2rem;
       padding: 0 1.5rem;
       position: relative;
       z-index: 50;
@@ -295,8 +224,11 @@
     }
     .map-wrapper {
       position: relative;
-      height: 640px;
+      height: 660px;
       width: 100%;
+    }
+    @media (max-width: 768px) {
+      .map-wrapper { height: 500px; }
     }
     #drone-map {
       height: 100%;
@@ -343,6 +275,14 @@
       width: 280px;
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
       font-size: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      .map-legend-box {
+        width: 220px;
+        bottom: 12px;
+        right: 12px;
+        padding: 0.65rem 0.75rem;
+      }
     }
     .legend-title {
       font-weight: 700;
@@ -460,6 +400,83 @@
     .popup-badge.warning { background: var(--warning-light); color: var(--warning); }
     .popup-badge.info { background: var(--info-light); color: var(--info); }
 
+    /* Hero Section (Below Map) */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 2.5rem 1.5rem;
+      margin-bottom: 2.5rem;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+    .hero-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.8fr 1.2fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    @media (max-width: 992px) {
+      .hero-container { grid-template-columns: 1fr; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      margin-bottom: 0.875rem;
+    }
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.875rem;
+      letter-spacing: -0.02em;
+    }
+    .hero-title span {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+    .stat-item h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+    .stat-item p {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
     /* Content Layout */
     .content-container {
       max-width: 1400px;
@@ -501,6 +518,7 @@
       color: white;
       font-weight: 700;
       font-size: 1.1rem;
+      flex-shrink: 0;
     }
     .section-icon.red { background: var(--danger); }
     .section-icon.amber { background: var(--warning); }
@@ -748,7 +766,7 @@
       <span>Regelgeving: EASA 2019/947 & Omgevingswet</span>
     </div>
     <div class="top-bar-right">
-      <span>Officiële Databronnen: LVNL GoDrone &bull; Rijksoverheid &bull; Aeret &bull; Natura 2000</span>
+      <span>Officiële Databronnen: LVNL GoDrone • Rijksoverheid • Aeret • Natura 2000</span>
     </div>
   </div>
 
@@ -773,44 +791,7 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-container">
-      <div>
-        <div class="hero-badge">Officiële Luchtruimgids Katwijk aan Zee</div>
-        <h2 class="hero-title">Operationele Richtlijnen & <span>No-Fly Zones</span></h2>
-        <p class="hero-desc">
-          Een gezaghebbende gids voor commerciële drone-exploitanten, landmeters en industriële inspectiediensten in de gemeente Katwijk. Beheer risico's, waarborg naleving van de Omgevingswet en navigeer complex gecontroleerd luchtruim zoals Unmanned Valley en kwetsbare Natura 2000 duingebieden.
-        </p>
-        <div class="hero-stats">
-          <div class="stat-item">
-            <h3>120 m</h3>
-            <p>Max. Plafond AGL</p>
-          </div>
-          <div class="stat-item">
-            <h3 style="color: #ef4444;">2 Zones</h3>
-            <p>Strikte Natura 2000</p>
-          </div>
-          <div class="stat-item">
-            <h3 style="color: #f59e0b;">Fieldlab</h3>
-            <p>Unmanned Valley</p>
-          </div>
-        </div>
-      </div>
-      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.5rem;">
-        <h4 style="font-size: 1rem; color: #38bdf8; margin-bottom: 0.75rem; font-weight: 700;">Operationele Kernboodschap</h4>
-        <p style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 1rem; line-height: 1.5;">
-          Het luchtruim van Katwijk aan Zee vereist strikte navigatie-discipline. De noordelijke en zuidelijke flanken worden omsloten door ecologisch beschermde duinen (Berkheide & Coepelduynen), terwijl het voormalige Vliegkamp Valkenburg dienstdoet als een geavanceerde testlocatie voor onbemande luchtvaarttechnologie (Unmanned Valley).
-        </p>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <span style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">Strikt Verbod: Duingebieden</span>
-          <span style="font-size: 0.75rem; background: rgba(245, 158, 11, 0.2); color: #fcd34d; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">PPR: Valkenburg Fieldlab</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Map Section -->
+  <!-- Priority Top Interactive Map Section -->
   <section class="map-section" id="luchtruim-kaart">
     <div class="map-card">
       <div class="map-toolbar">
@@ -819,7 +800,7 @@
             <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
             Interactieve Satellietkaart No-Fly Zones Katwijk
           </span>
-          <div style="display: flex; gap: 0.35rem; align-items: center;">
+          <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
             <button class="quick-jump-btn" onclick="focusKatwijkCenter()">Katwijk Centrum</button>
             <button class="quick-jump-btn" onclick="focusUnmannedValley()">Unmanned Valley</button>
             <button class="quick-jump-btn" onclick="focusBerkheide()">Berkheide (Zuid)</button>
@@ -873,6 +854,43 @@
           <span class="zone-eval-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
             Beweeg de cursor of klik op de kaart voor zone-evaluatie
           </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero Section (Below Map) -->
+  <section class="hero">
+    <div class="hero-container">
+      <div>
+        <div class="hero-badge">Officiële Luchtruimgids Katwijk aan Zee</div>
+        <h2 class="hero-title">Operationele Richtlijnen & <span>No-Fly Zones</span></h2>
+        <p class="hero-desc">
+          Een gezaghebbende gids voor commerciële drone-exploitanten, landmeters en industriële inspectiediensten in de gemeente Katwijk. Beheer risico's, waarborg naleving van de Omgevingswet en navigeer complex gecontroleerd luchtruim zoals Unmanned Valley en kwetsbare Natura 2000 duingebieden.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <h3>120 m</h3>
+            <p>Max. Plafond AGL</p>
+          </div>
+          <div class="stat-item">
+            <h3 style="color: #ef4444;">2 Zones</h3>
+            <p>Strikte Natura 2000</p>
+          </div>
+          <div class="stat-item">
+            <h3 style="color: #f59e0b;">Fieldlab</h3>
+            <p>Unmanned Valley</p>
+          </div>
+        </div>
+      </div>
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.5rem;">
+        <h4 style="font-size: 1rem; color: #38bdf8; margin-bottom: 0.75rem; font-weight: 700;">Operationele Kernboodschap</h4>
+        <p style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 1rem; line-height: 1.5;">
+          Het luchtruim van Katwijk aan Zee vereist strikte navigatie-discipline. De noordelijke en zuidelijke flanken worden omsloten door ecologisch beschermde duinen (Berkheide & Coepelduynen), terwijl het voormalige Vliegkamp Valkenburg dienstdoet als een geavanceerde testlocatie voor onbemande luchtvaarttechnologie (Unmanned Valley).
+        </p>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <span style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">Strikt Verbod: Duingebieden</span>
+          <span style="font-size: 0.75rem; background: rgba(245, 158, 11, 0.2); color: #fcd34d; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">PPR: Valkenburg Fieldlab</span>
         </div>
       </div>
     </div>
@@ -943,7 +961,7 @@
         <!-- Section: Unmanned Valley -->
         <article class="section-card" id="unmanned-valley">
           <div class="section-header-box">
-            <div class="section-icon amber">&#9874;</div>
+            <div class="section-icon amber">⚒</div>
             <div>
               <h3 class="section-title">2. Unmanned Valley: Voormalig Vliegkamp Valkenburg</h3>
               <p class="section-subtitle">Gereguleerd Innovatiecluster, Testluchtruim & Sandbox voor Geavanceerde Drones</p>
@@ -970,166 +988,128 @@
         <!-- Section: Strand & KNRM -->
         <article class="section-card" id="strand-knrm">
           <div class="section-header-box">
-            <div class="section-icon blue">&#9875;</div>
+            <div class="section-icon blue">⚓</div>
             <div>
-              <h3 class="section-title">3. Kuststrook Katwijk aan Zee & KNRM SAR Corridors</h3>
-              <p class="section-subtitle">Noodhulpverlening, Menigten & Incidentenmanagement</p>
+              <h3 class="section-title">3. Strand, Boulevard & KNRM Reddingstation Katwijk</h3>
+              <p class="section-subtitle">Maritieme Veiligheid, Reddingsoperaties & Drukte op het Strand</p>
             </div>
           </div>
 
           <div class="info-callout">
-            <strong>Absolute Voorrang voor Hulpdiensten (Search & Rescue):</strong> Het KNRM Reddingsstation Katwijk aan Zee en de Kustwacht voeren regelmatige patrouilles en spoedinzetten uit. Zodra een helikopter (Lifeliner / SAR) of KNRM-eenheid actief is, geldt een onmiddellijke landingsplicht voor alle civiele drones binnen 3 kilometer van de incidentlocatie.
+            <strong>Hulpdiensten hebben te allen tijde voorrang:</strong> Bij inzet van KNRM Katwijk, Kustwacht, Politie of SAR-helikopters (Search and Rescue) moet de drone onmiddellijk landen of buiten het operationele gebied worden gebracht.
           </div>
 
-          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--slate-900); margin-bottom: 0.5rem;">Regels voor Commerciële Vluchten langs de Boulevard en het Strand:</h4>
-          <ul style="margin-left: 1.25rem; font-size: 0.85rem; color: var(--slate-700); line-height: 1.6; margin-bottom: 1rem;">
-            <li><strong>Verbod op vliegen boven menigten:</strong> Binnen de Open Categorie (A1, A2, A3) is overvliegen van aaneengesloten groepen mensen (badgasten op het strand, boulevard-wandelaars, terrasbezoekers) ten strengste verboden conform EU-Verordening 2019/947.</li>
-            <li><strong>Veilige Afstand:</strong> In Open Categorie A2 dient minimaal 30 meter horizontale afstand tot niet-betrokken personen te worden aangehouden (of 5 meter in lagesnelheidsmodus voor C2-gelabelde drones).</li>
-            <li><strong>Evenementen & Campings:</strong> Tijdens lokale evenementen (o.a. Katwijkse Visserijdagen, strandconcerten) kan de burgemeester van Katwijk een lokaal noodverordening of tijdelijk TGB (Tijdelijk Gebied met Beperkingen) instellen.</li>
+          <p style="font-size: 0.875rem; color: var(--slate-700); margin-bottom: 1rem;">
+            Het strand en de boulevard van Katwijk aan Zee zijn in het voor- en naseizoen en tijdens zomerse dagen drukbezocht. Bij vliegen boven of nabij het strand gelden de EASA-regels voor Open Categorie (A1/A2/A3, afhankelijk van droneklasse en afstand tot niet-betrokken personen), aangevuld met lokale aandacht voor strandwacht en kustverdediging.
+          </p>
+
+          <ul style="margin-left: 1.25rem; font-size: 0.85rem; color: var(--slate-700);">
+            <li><strong>Zout & Wind:</strong> Zeewind en zoute nevel verhogen het risico op motor- of signaalverstoring; plan veilige marges en windlimieten in.</li>
+            <li><strong>Niet-betrokken personen:</strong> Vermijd vliegen rechtstreeks boven menigten op de boulevard of het strand zonder passende classificatie en afstand.</li>
+            <li><strong>NOTAMs & Kustwacht:</strong> Controleer actuele NOTAMs en maritieme oefeningen voorafgaand aan de vlucht.</li>
           </ul>
         </article>
 
-        <!-- Section: Checklist Standard Operating Procedure -->
+        <!-- Section: Zakelijke SOP -->
         <article class="section-card" id="checklist">
           <div class="section-header-box">
-            <div class="section-icon dark">&#10003;</div>
+            <div class="section-icon dark">✓</div>
             <div>
-              <h3 class="section-title">4. Zakelijke Compliance Checklist (SOP)</h3>
-              <p class="section-subtitle">Standard Operating Procedure voor Professionele Drone-Operators in Katwijk</p>
+              <h3 class="section-title">4. Zakelijke Standaard Procedure (SOP) Voor Vertrek</h3>
+              <p class="section-subtitle">Vaste operationele checks voor commerciële drone-vluchten in Katwijk</p>
             </div>
           </div>
 
           <div class="checklist-step">
             <div class="step-num">1</div>
             <div class="step-content">
-              <h4>Pre-Flight Luchtruimcontrole & NOTAMs</h4>
-              <p>Raadpleeg de officiële GoDrone (LVNL) applicatie en de Aeret Kaartviewer 24 uur en 1 uur voor aanvang. Controleer op tijdelijke vliegbeperkingen (NOTAMs) van Schiphol TMA (EHAM) en Rotterdam Airport (EHRD).</p>
+              <h4>Luchtruim & NOTAMs Verifiëren</h4>
+              <p>Controleer de actuele luchtruimstatus, tijdelijke beperkingen en Natura 2000-grenzen via officiële bronnen zoals LVNL GoDrone en Aeret.</p>
             </div>
           </div>
 
           <div class="checklist-step">
             <div class="step-num">2</div>
             <div class="step-content">
-              <h4>Vergunning- en Toestemmingsdossier</h4>
-              <p>Zorg voor een geldig RDW Exploitanten-ID zichtbaar op de romp en geprogrammeerd in het Remote ID systeem. Voor vluchten buiten Open Categorie: beschik over een goedgekeurd exploitatiehandboek en operationele autorisatie van de ILT.</p>
+              <h4>Meteorologie & Geomagnitische Condities</h4>
+              <p>Beoordeel windsnelheid (m/s), windstoten, neerslagradar, zicht en KP-index voordat de drone wordt ingezet.</p>
             </div>
           </div>
 
           <div class="checklist-step">
             <div class="step-num">3</div>
             <div class="step-content">
-              <h4>Natura 2000 Buffercontrole</h4>
-              <p>Stel in de Ground Control Station (GCS) software geofencing-buffers in van minimaal 100 meter vanaf de kadastrale grenzen van Berkheide en Coepelduynen om accidentele grensoverschrijding door windstoten of failsafe return-to-home te verhinderen.</p>
+              <h4>Vergunningen, Remote ID & Risicoanalyse</h4>
+              <p>Zorg dat exploitantregistratie, vliegbewijs, verzekering, Direct Remote ID en relevante SORA/STS-documentatie op orde zijn.</p>
             </div>
           </div>
 
           <div class="checklist-step">
             <div class="step-num">4</div>
             <div class="step-content">
-              <h4>Meldplicht Gemeente Katwijk & Toezicht</h4>
-              <p>Commerciële filmopnames of inspecties binnen de bebouwde kom of openbare ruimte moeten minimaal 3 werkdagen vooraf gemeld worden bij het APV-loket van de Gemeente Katwijk ter voorkoming van handhavend optreden door gemeentelijke BOA's.</p>
+              <h4>Terreinbriefing & Noodprocedure</h4>
+              <p>Stel een veilige start-/landingsplek vast, definieer een uitwijk- en landingszone bij storing en houd direct zicht op het luchtverkeer.</p>
             </div>
           </div>
         </article>
 
       </div>
 
-      <!-- Secondary Column / Sidebar -->
-      <div>
-
-        <!-- Quick Wizard Widget -->
+      <!-- Sidebar Column -->
+      <aside>
+        
+        <!-- Interactive Flight Decision Tool Widget -->
         <div class="wizard-card" id="wizard">
-          <div class="wizard-title">Zakelijke Vluchtchecker</div>
-          <div class="wizard-subtitle">Controleer direct de juridische vereisten voor uw beoogde vlucht in Katwijk</div>
+          <div class="wizard-title">Snelle Vluchtchecker Katwijk</div>
+          <p class="wizard-subtitle">Selecteer uw locatie en vluchttype voor een directe indicatieve richtlijn.</p>
 
           <div class="wizard-form-group">
-            <label class="wizard-label" for="drone-class">Drone Gewichtsklasse / Label</label>
-            <select id="drone-class" class="wizard-select" onchange="runWizardCheck()">
-              <option value="c0">&lt; 250g (C0 / Speelgoed / Zelfbouw)</option>
-              <option value="c1">250g - 900g (C1 Label)</option>
-              <option value="c2" selected>900g - 4 kg (C2 Label / bijv. Mavic 3 Enterprise)</option>
-              <option value="c3">4 kg - 25 kg (C3 / C4 / bijv. Matrice 350 RTK)</option>
-              <option value="specific">Specifieke Categorie (STS / PDRA / SORA)</option>
+            <label class="wizard-label" for="wiz-loc">Locatie in Katwijk</label>
+            <select id="wiz-loc" class="wizard-select" onchange="updateWizard()">
+              <option value="centrum">Katwijk Centrum / Bebouwde Kom</option>
+              <option value="natura">Berkheide / Coepelduynen (Natura 2000)</option>
+              <option value="valley">Unmanned Valley / Vliegkamp Valkenburg</option>
+              <option value="strand">Strand / Boulevard / Kustlijn</option>
             </select>
           </div>
 
           <div class="wizard-form-group">
-            <label class="wizard-label" for="flight-location">Beoogde Locatie in Katwijk</label>
-            <select id="flight-location" class="wizard-select" onchange="runWizardCheck()">
-              <option value="center">Bebouwde Kom / Woonwijken Katwijk</option>
-              <option value="beach">Strand & Boulevard Katwijk aan Zee</option>
-              <option value="natura">Duingebied Berkheide of Coepelduynen</option>
-              <option value="uv">Voormalig Vliegkamp Valkenburg (Unmanned Valley)</option>
-              <option value="industrial">Bedrijventerrein Katwijkerbroek / 't Heen</option>
+            <label class="wizard-label" for="wiz-cat">Operationeel Type</label>
+            <select id="wiz-cat" class="wizard-select" onchange="updateWizard()">
+              <option value="open-a1a2">Open Categorie (C0 / C1 / C2 - VLOS)</option>
+              <option value="open-a3">Open Categorie A3 (Op veilige afstand)</option>
+              <option value="specific">Specific Categorie / Testvlucht</option>
             </select>
           </div>
 
-          <div class="wizard-result" id="wizard-output">
-            <div class="wizard-result-title" style="color: #f59e0b;">
-              <span>&#9888; Categorie A2 Beperkingen van Kracht</span>
-            </div>
-            <p>Voor een C2 drone (tot 4kg) binnen de bebouwde kom geldt een verplicht A2 theoriecertificaat, RDW registratie en een minimale afstand van 30 meter tot niet-betrokken personen.</p>
+          <div class="wizard-result" id="wiz-output">
+            <div class="wizard-result-title">Indicatie: Voorwaardelijk Toegestaan</div>
+            <p>Controleer Open A1/A2-afstanden tot niet-betrokken personen, actieve NOTAMs en max. 120m AGL.</p>
           </div>
         </div>
 
-        <!-- Official Contacts Sidebar Box -->
+        <!-- Quick Contacts & Sources -->
         <div class="contact-box">
-          <h4>Autoriteiten & Vergunningen</h4>
-          
+          <h4>Officiële Bronnen & Contacten</h4>
           <div class="contact-item">
-            <div style="font-weight: 700; min-width: 110px;">ILT DroneDesk:</div>
-            <div><a href="https://www.ilent.nl" target="_blank" style="color: var(--primary);">ilent.nl/drones</a><br>+31 88 489 0000</div>
+            <span>■</span>
+            <div><strong>LVNL GoDrone:</strong> Actuele luchtruimindeling en tijdelijke beperkingen in Nederland.</div>
           </div>
-
           <div class="contact-item">
-            <div style="font-weight: 700; min-width: 110px;">Provincie ZH:</div>
-            <div>Groenloket (Natura 2000)<br><a href="https://www.zuid-holland.nl" target="_blank" style="color: var(--primary);">zuid-holland.nl</a></div>
+            <span>■</span>
+            <div><strong>Omgevingsdienst West-Holland:</strong> Natuur- en omgevingsvergunningen rond duingebieden.</div>
           </div>
-
           <div class="contact-item">
-            <div style="font-weight: 700; min-width: 110px;">Unmanned Valley:</div>
-            <div>Hangaar 2, Valkenburg<br><a href="https://unmannedvalley.nl" target="_blank" style="color: var(--primary);">flightops@unmannedvalley.nl</a></div>
+            <span>■</span>
+            <div><strong>Unmanned Valley:</strong> Test- en fieldlab-coördinatie op voormalig Vliegkamp Valkenburg.</div>
           </div>
-
           <div class="contact-item">
-            <div style="font-weight: 700; min-width: 110px;">Gem. Katwijk:</div>
-            <div>APV & Veiligheid<br>veiligheid@katwijk.nl<br>+31 71 406 5000</div>
-          </div>
-
-          <div class="contact-item">
-            <div style="font-weight: 700; min-width: 110px;">KNRM Katwijk:</div>
-            <div>SAR Noodcoördinatie<br>Meldkamer via Kustwacht (112)</div>
+            <span>■</span>
+            <div><strong>KNRM Katwijk:</strong> Maritieme redding en hulpdiensten aan de kust.</div>
           </div>
         </div>
 
-        <!-- Sanctions Box -->
-        <div class="contact-box" style="background: #fff5f5; border-color: #fecaca;">
-          <h4 style="color: var(--danger);">Boetes & Handhaving</h4>
-          <p style="font-size: 0.8rem; color: #991b1b; margin-bottom: 0.5rem; line-height: 1.45;">
-            Overtredingen van het vliegverbod in Natura 2000-gebieden worden beschouwd als een economisch delict onder de Omgevingswet.
-          </p>
-          <ul style="font-size: 0.75rem; color: #7f1d1d; margin-left: 1.1rem; line-height: 1.5;">
-            <li>Ongeautoriseerde vlucht in Natura 2000: Boete variërend van <strong>€ 500,- tot € 8.700,-</strong> plus verbeurdverklaring van de droneapparatuur.</li>
-            <li>Vliegen boven menigten: Strafbeschikking Openbaar Ministerie.</li>
-            <li>Hinderen van KNRM/SAR operaties: Strafrechtelijke vervolging conform Wetboek van Strafrecht.</li>
-          </ul>
-        </div>
-
-        <!-- Official Portals Widget -->
-        <div class="contact-box">
-          <h4>Officiële Kaartportalen</h4>
-          <p style="font-size: 0.8rem; color: var(--slate-600); margin-bottom: 0.75rem;">
-            Raadpleeg altijd de dynamische actuele kaartlagen vóór take-off:
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
-            <a href="https://godrone.nl" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 600;">&rarr; GoDrone Nederland (LVNL)</a>
-            <a href="https://kaartviewer.aeret.nl" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 600;">&rarr; Aeret Drone Kaartviewer</a>
-            <a href="https://www.synbiosys.alterra.nl/natura2000/" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 600;">&rarr; Natura 2000 Ministerie LNV</a>
-          </div>
-        </div>
-
-      </div>
-
+      </aside>
     </div>
   </main>
 
@@ -1137,31 +1117,24 @@
   <footer class="site-footer">
     <div class="footer-container">
       <div class="footer-col">
-        <h5>Over Deze Dronegids</h5>
-        <p style="line-height: 1.6; color: #94a3b8; font-size: 0.8rem;">
-          Deze gids is samengesteld voor professionele en commerciële drone-operators die opereren binnen de gemeentegrenzen van Katwijk (Katwijk aan Zee, Katwijk aan den Rijn, Rijnsburg en Valkenburg). Alle informatie is gebaseerd op de EASA-verordeningen (EU) 2019/947 en 2019/945, de Nederlandse Omgevingswet en actuele luchtruimdata van LVNL en de Inspectie Leefomgeving en Transport.
-        </p>
+        <h5>Dronegids Katwijk aan Zee</h5>
+        <p>Informatieve naslagkaart en operationele gids voor dronevluchten in en rond de gemeente Katwijk. Raadpleeg bij elke vlucht altijd de actuele officiële luchtruim- en weergegevens.</p>
       </div>
       <div class="footer-col">
-        <h5>Jurisdictie & Reikwijdte</h5>
+        <h5>Secties</h5>
         <ul class="footer-links">
-          <li>Gemeente Katwijk</li>
-          <li>Provincie Zuid-Holland</li>
-          <li>Omgevingsdienst West-Holland</li>
-          <li>Luchtverkeersleiding Nederland</li>
-          <li>Kustwacht Centrum Den Helder</li>
+          <li><a href="#luchtruim-kaart">Interactieve Satellietkaart</a></li>
+          <li><a href="#natura2000-zone">Natura 2000 Duingebieden</a></li>
+          <li><a href="#unmanned-valley">Unmanned Valley</a></li>
+          <li><a href="#strand-knrm">KNRM & Strand</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>Status & Documentatie</h5>
-        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.5rem;">
-          Versie: 2026.3<br>
-          Geldig tot herziening luchtruimstructuur.<br>
-          Coördinatenstelsel: WGS 84 / EPSG:4326.
-        </p>
-        <button onclick="window.print()" style="background: #334155; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer; font-weight: 600;">
-          Druk Pagina / SOP Af
-        </button>
+        <h5>Hulpmiddelen</h5>
+        <ul class="footer-links">
+          <li><a href="#checklist">Zakelijke SOP Checklist</a></li>
+          <li><a href="#wizard">Snelle Vluchtchecker</a></li>
+        </ul>
       </div>
     </div>
   </footer>
@@ -1170,486 +1143,253 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <script>
-    // Initialize Map centered on Katwijk aan Zee
-    var katwijkCoords = [52.1985, 4.4100];
-    var map = L.map('drone-map', {
-      center: katwijkCoords,
+    // Initialize map centered on Katwijk aan Zee
+    const map = L.map('drone-map', {
+      center: [52.2015, 4.3980],
       zoom: 13,
-      minZoom: 11,
-      maxZoom: 18,
       zoomControl: true
     });
 
-    // Base Layer: Esri World Imagery (Satellite)
-    var esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+    // Satellite tile layer (Esri World Imagery) with fallback
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
       maxZoom: 19
     }).addTo(map);
 
-    // Reference Layer: Boundaries & Labels Overlay for satellite
-    var esriLabels = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Labels &copy; Esri',
-      maxZoom: 19
+    // Optional reference labels overlay
+    const labelsLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+      attribution: '© Carto',
+      subdomains: 'abcd',
+      maxZoom: 19,
+      opacity: 0.75
     }).addTo(map);
 
-    // Base Layer: OpenStreetMap Topo/Street as alternative
-    var osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19
-    });
-
-    // Layer Group definitions
-    var natura2000Layer = L.layerGroup();
-    var unmannedValleyLayer = L.layerGroup();
-    var beachSarLayer = L.layerGroup();
-    var urbanLayer = L.layerGroup();
-
-    // 1. Natura 2000 Berkheide (South of Katwijk)
-    var berkheidePolygon = L.polygon([
-      [52.1930, 4.3910],
-      [52.1915, 4.3985],
-      [52.1850, 4.4120],
-      [52.1760, 4.4080],
-      [52.1680, 4.3950],
-      [52.1620, 4.3720],
-      [52.1600, 4.3580],
-      [52.1660, 4.3540],
-      [52.1750, 4.3640],
-      [52.1850, 4.3780],
-      [52.1930, 4.3910]
+    // Define polygons for zones around Katwijk
+    const berkheidePoly = L.polygon([
+      [52.1920, 4.3840],
+      [52.1935, 4.4030],
+      [52.1640, 4.3870],
+      [52.1620, 4.3650]
     ], {
-      color: '#dc2626',
-      weight: 2.5,
-      dashArray: '6, 6',
+      color: '#ef4444',
+      weight: 2,
       fillColor: '#dc2626',
-      fillOpacity: 0.4
-    });
+      fillOpacity: 0.35
+    }).addTo(map);
 
-    berkheidePolygon.bindPopup(`
-      <div class="popup-card">
-        <div class="popup-header red">
-          Natura 2000: Berkheide
-        </div>
-        <div class="popup-body">
-          <div class="popup-meta">
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Gebiedscode:</span>
-              <span class="popup-meta-val">NL9801043 / NL2003024</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Status:</span>
-              <span class="popup-badge danger">STRIKT VERBODEN</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Jurisdictie:</span>
-              <span class="popup-meta-val">Provincie Zuid-Holland / ODWH</span>
-            </div>
-          </div>
-          <div class="popup-desc">
-            Vliegverbod conform Omgevingswet. Kwetsbaar broedgebied voor tapuit, boomleeuwerik en beschermde duinflora. Verstoring is een strafbaar economisch delict.
-          </div>
-          <a href="#natura2000-zone" style="color: #dc2626; font-weight: 700; text-decoration: none; font-size: 0.75rem;">
-            &rarr; Bekijk ontheffingsvoorwaarden
-          </a>
-        </div>
-      </div>
-    `);
-    natura2000Layer.addLayer(berkheidePolygon);
-
-    // 2. Natura 2000 Coepelduynen (North of Katwijk towards Noordwijk)
-    var coepelduynenPolygon = L.polygon([
-      [52.2075, 4.4020],
-      [52.2090, 4.4110],
-      [52.2180, 4.4230],
-      [52.2280, 4.4350],
-      [52.2380, 4.4440],
-      [52.2395, 4.4360],
-      [52.2310, 4.4230],
-      [52.2210, 4.4120],
-      [52.2120, 4.4040],
-      [52.2075, 4.4020]
+    const coepelduynenPoly = L.polygon([
+      [52.2140, 4.3950],
+      [52.2160, 4.4120],
+      [52.2430, 4.4260],
+      [52.2400, 4.4050]
     ], {
-      color: '#dc2626',
-      weight: 2.5,
-      dashArray: '6, 6',
+      color: '#ef4444',
+      weight: 2,
       fillColor: '#dc2626',
-      fillOpacity: 0.4
-    });
+      fillOpacity: 0.35
+    }).addTo(map);
 
-    coepelduynenPolygon.bindPopup(`
-      <div class="popup-card">
-        <div class="popup-header red">
-          Natura 2000: Coepelduynen
-        </div>
-        <div class="popup-body">
-          <div class="popup-meta">
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Gebiedscode:</span>
-              <span class="popup-meta-val">NL2003057</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Status:</span>
-              <span class="popup-badge danger">STRIKT VERBODEN</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Jurisdictie:</span>
-              <span class="popup-meta-val">Staatsbosbeheer / ODWH</span>
-            </div>
-          </div>
-          <div class="popup-desc">
-            Ecologische beschermingszone tussen Katwijk en Noordwijk. Geen drones toegestaan zonder specifieke natuurontheffing.
-          </div>
-          <a href="#natura2000-zone" style="color: #dc2626; font-weight: 700; text-decoration: none; font-size: 0.75rem;">
-            &rarr; Bekijk ontheffingsvoorwaarden
-          </a>
-        </div>
-      </div>
-    `);
-    natura2000Layer.addLayer(coepelduynenPolygon);
-
-    // 3. Unmanned Valley (Marinevliegkamp Valkenburg)
-    var unmannedValleyPolygon = L.polygon([
-      [52.1765, 4.4120],
-      [52.1795, 4.4280],
-      [52.1780, 4.4460],
-      [52.1670, 4.4520],
-      [52.1610, 4.4360],
-      [52.1630, 4.4160],
-      [52.1720, 4.4090],
-      [52.1765, 4.4120]
+    const valleyPoly = L.polygon([
+      [52.1820, 4.4120],
+      [52.1865, 4.4340],
+      [52.1725, 4.4420],
+      [52.1685, 4.4190]
     ], {
-      color: '#d97706',
-      weight: 3,
-      fillColor: '#f59e0b',
-      fillOpacity: 0.45
-    });
+      color: '#f59e0b',
+      weight: 2,
+      fillColor: '#d97706',
+      fillOpacity: 0.35
+    }).addTo(map);
 
-    unmannedValleyPolygon.bindPopup(`
-      <div class="popup-card">
-        <div class="popup-header amber">
-          Unmanned Valley (Vliegkamp Valkenburg)
-        </div>
-        <div class="popup-body">
-          <div class="popup-meta">
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Functie:</span>
-              <span class="popup-meta-val">Nationaal Drone Fieldlab</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Status:</span>
-              <span class="popup-badge warning">PPR VEREIST (BEPERKT)</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Contact:</span>
-              <span class="popup-meta-val">flightops@unmannedvalley.nl</span>
-            </div>
-          </div>
-          <div class="popup-desc">
-            Gecontroleerd innovatie- en testluchtruim. Vluchten uitsluitend toegestaan na voorafgaande slot-toewijzing, ConOps-validatie en veiligheidsbriefing bij Hangaar 2.
-          </div>
-          <a href="#unmanned-valley" style="color: #d97706; font-weight: 700; text-decoration: none; font-size: 0.75rem;">
-            &rarr; Bekijk operationeel protocol
-          </a>
-        </div>
-      </div>
-    `);
-    unmannedValleyLayer.addLayer(unmannedValleyPolygon);
-
-    // Unmanned Valley HQ Marker
-    var uvMarker = L.marker([52.1715, 4.4280]).bindPopup(`
-      <strong>Unmanned Valley Flight Operations Desk</strong><br>
-      Hangaar 2, 1e Mientlaan, Valkenburg ZH<br>
-      Aanmelding en vluchtcoördinatie vereist.
-    `);
-    unmannedValleyLayer.addLayer(uvMarker);
-
-    // 4. Katwijk Beach & KNRM SAR Corridor
-    var beachSarPolygon = L.polygon([
-      [52.1935, 4.3880],
-      [52.2075, 4.4000],
-      [52.2065, 4.4045],
-      [52.1930, 4.3925],
-      [52.1935, 4.3880]
+    const knrmCorridorPoly = L.polygon([
+      [52.2075, 4.3880],
+      [52.2085, 4.3960],
+      [52.1950, 4.3860],
+      [52.1940, 4.3780]
     ], {
-      color: '#8b5cf6',
+      color: '#a78bfa',
       weight: 2,
       fillColor: '#8b5cf6',
-      fillOpacity: 0.35
-    });
+      fillOpacity: 0.30
+    }).addTo(map);
 
-    beachSarPolygon.bindPopup(`
-      <div class="popup-card">
-        <div class="popup-header purple">
-          KNRM SAR & Strandzone
-        </div>
-        <div class="popup-body">
-          <div class="popup-meta">
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Focus:</span>
-              <span class="popup-meta-val">Reddingsoperaties & Kust</span>
-            </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Status:</span>
-              <span class="popup-badge info">VOORRANG SAR</span>
-            </div>
-          </div>
-          <div class="popup-desc">
-            Directe landingsplicht bij inzet van KNRM-reddingsboten of SAR/Traumahelikopters. Vliegen over badgasten/menigten streng verboden in Open Categorie.
-          </div>
-          <a href="#strand-knrm" style="color: #8b5cf6; font-weight: 700; text-decoration: none; font-size: 0.75rem;">
-            &rarr; Bekijk KNRM-veiligheidsprotocol
-          </a>
-        </div>
-      </div>
-    `);
-    beachSarLayer.addLayer(beachSarPolygon);
-
-    // KNRM Station Marker
-    var knrmMarker = L.marker([52.2025, 4.3938]).bindPopup(`
-      <strong>KNRM Reddingsstation Katwijk aan Zee</strong><br>
-      Actieve SAR-eenheid en helikoptercorridor.<br>
-      Voorrang hulpdiensten van kracht.
-    `);
-    beachSarLayer.addLayer(knrmMarker);
-
-    // 5. Bebouwde Kom Katwijk
-    var urbanPolygon = L.polygon([
-      [52.1940, 4.3940],
-      [52.2060, 4.4050],
-      [52.2070, 4.4150],
-      [52.2010, 4.4320],
-      [52.1880, 4.4250],
-      [52.1870, 4.4050],
-      [52.1940, 4.3940]
+    const centrumPoly = L.polygon([
+      [52.2080, 4.3950],
+      [52.2095, 4.4220],
+      [52.1930, 4.4240],
+      [52.1915, 4.3960]
     ], {
-      color: '#0284c7',
+      color: '#38bdf8',
       weight: 1.5,
       fillColor: '#0284c7',
-      fillOpacity: 0.2
-    });
+      fillOpacity: 0.20
+    }).addTo(map);
 
-    urbanPolygon.bindPopup(`
-      <div class="popup-card">
-        <div class="popup-header blue">
-          Katwijk: Bebouwde Kom
-        </div>
-        <div class="popup-body">
-          <div class="popup-meta">
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Zone:</span>
-              <span class="popup-meta-val">Dichtbevolkt Gebied</span>
+    function createPopupHtml(headerClass, title, statusBadgeClass, statusText, ceiling, rules, desc) {
+      return `
+        <div class="popup-card">
+          <div class="popup-header ${headerClass}">${title}</div>
+          <div class="popup-body">
+            <div class="popup-meta">
+              <div class="popup-meta-row">
+                <span class="popup-meta-label">Status:</span>
+                <span class="popup-badge ${statusBadgeClass}">${statusText}</span>
+              </div>
+              <div class="popup-meta-row">
+                <span class="popup-meta-label">Plafond:</span>
+                <span class="popup-meta-val">${ceiling}</span>
+              </div>
+              <div class="popup-meta-row">
+                <span class="popup-meta-label">Voorwaarden:</span>
+                <span class="popup-meta-val">${rules}</span>
+              </div>
             </div>
-            <div class="popup-meta-row">
-              <span class="popup-meta-label">Regel:</span>
-              <span class="popup-badge info">A1/A2 TOEGESTAAN</span>
-            </div>
-          </div>
-          <div class="popup-desc">
-            Open Categorie A3 is verboden (&ge;150m afstand van woonwijken vereist). In A2 geldt 30m afstand tot niet-betrokken personen. Privacy- en APV-regels van de Gemeente Katwijk zijn van toepassing.
+            <div class="popup-desc">${desc}</div>
           </div>
         </div>
-      </div>
-    `);
-    urbanLayer.addLayer(urbanPolygon);
+      `;
+    }
 
-    // Add layers to map by default
-    natura2000Layer.addTo(map);
-    unmannedValleyLayer.addTo(map);
-    beachSarLayer.addTo(map);
-    urbanLayer.addTo(map);
+    berkheidePoly.bindPopup(createPopupHtml(
+      'red', 'Natura 2000: Berkheide', 'danger', 'No-Fly Zone',
+      '0 m (Verboden)', 'Wnb / ODWH Vergunning',
+      'Beschermd duin- en broedgebied ten zuiden van Katwijk. Vliegen zonder vergunning is verboden.'
+    ));
 
-    // Layer control
-    var baseMaps = {
-      "Satelliet (Esri World Imagery)": esriSatellite,
-      "Topografisch / Stratenkaart (OSM)": osmStandard
-    };
+    coepelduynenPoly.bindPopup(createPopupHtml(
+      'red', 'Natura 2000: Coepelduynen', 'danger', 'No-Fly Zone',
+      '0 m (Verboden)', 'Wnb / ODWH Vergunning',
+      'Kwetsbaar duingebied ten noorden van Katwijk. Strikt verbod ter voorkoming van verstoring van fauna.'
+    ));
 
-    var overlayMaps = {
-      "<span style='color:#dc2626; font-weight:600;'>Natura 2000 (No-Fly)</span>": natura2000Layer,
-      "<span style='color:#d97706; font-weight:600;'>Unmanned Valley</span>": unmannedValleyLayer,
-      "<span style='color:#8b5cf6; font-weight:600;'>KNRM SAR & Strand</span>": beachSarLayer,
-      "<span style='color:#0284c7; font-weight:600;'>Bebouwde Kom</span>": urbanLayer
-    };
+    valleyPoly.bindPopup(createPopupHtml(
+      'amber', 'Unmanned Valley (Valkenburg)', 'warning', 'PPR / Testzone',
+      'Volgens Slot / NOTAM', 'Voorafgaande Toestemming',
+      'Testlocatie voor onbemande luchtvaart op voormalig Vliegkamp Valkenburg. Alleen met toestemming van de operatieleiding.'
+    ));
 
-    L.control.layers(baseMaps, overlayMaps, { position: 'topright', collapsed: false }).addTo(map);
+    knrmCorridorPoly.bindPopup(createPopupHtml(
+      'purple', 'Kust & KNRM / SAR Zone', 'warning', 'Voorrang Hulpdiensten',
+      'Max. 120 m AGL', 'Direct Wijkrerecht',
+      'Kuststrook bij Katwijk aan Zee. Hulpdiensten en reddingsvaartuigen hebben te allen tijde voorrang.'
+    ));
 
-    // Quick Focus Functions
+    centrumPoly.bindPopup(createPopupHtml(
+      'blue', 'Katwijk Bebouwde Kom', 'info', 'Open A1 / A2',
+      'Max. 120 m AGL', 'EASA Open Regels',
+      'Vlieg uitsluitend binnen de grenzen van uw droneklasse en houd rekening met bebouwing, verkeer en omstanders.'
+    ));
+
+    // Quick jump functions
     function focusKatwijkCenter() {
-      map.flyTo([52.2015, 4.3980], 14, { duration: 1.2 });
+      map.setView([52.2015, 4.4050], 14);
     }
     function focusUnmannedValley() {
-      map.flyTo([52.1715, 4.4280], 14, { duration: 1.2 });
+      map.setView([52.1775, 4.4260], 14);
     }
     function focusBerkheide() {
-      map.flyTo([52.1800, 4.3850], 13.5, { duration: 1.2 });
+      map.setView([52.1780, 4.3840], 14);
     }
     function focusCoepelduynen() {
-      map.flyTo([52.2220, 4.4220], 13.5, { duration: 1.2 });
+      map.setView([52.2280, 4.4120], 14);
     }
     function focusBeach() {
-      map.flyTo([52.2025, 4.3938], 15, { duration: 1.2 });
+      map.setView([52.2010, 4.3890], 15);
     }
 
-    // Live Mouse Coordinates and Point-In-Polygon Zone Evaluator
-    function isPointInPoly(pt, poly) {
-      var polyPoints = poly.getLatLngs()[0];       
-      var x = pt.lat, y = pt.lng;
-      var inside = false;
-      for (var i = 0, j = polyPoints.length - 1; i < polyPoints.length; j = i++) {
-        var xi = polyPoints[i].lat, yi = polyPoints[i].lng;
-        var xj = polyPoints[j].lat, yj = polyPoints[j].lng;
-        var intersect = ((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+    // Point-in-polygon helper (ray casting)
+    function pointInPolygon(lat, lng, polygon) {
+      const latlngs = polygon.getLatLngs()[0];
+      let inside = false;
+      for (let i = 0, j = latlngs.length - 1; i < latlngs.length; j = i++) {
+        const xi = latlngs[i].lat, yi = latlngs[i].lng;
+        const xj = latlngs[j].lat, yj = latlngs[j].lng;
+        const intersect = ((yi > lng) !== (yj > lng)) &&
+          (lat < (xj - xi) * (lng - yi) / (yj - yi + 1e-12) + xi);
         if (intersect) inside = !inside;
       }
       return inside;
     }
 
-    map.on('mousemove', function(e) {
-      var lat = e.latlng.lat.toFixed(5);
-      var lng = e.latlng.lng.toFixed(5);
-      document.getElementById('cursor-coords').textContent = 'Lat: ' + lat + ' | Lng: ' + lng;
-      
-      var pt = e.latlng;
-      var feedback = document.getElementById('active-zone-feedback');
-      
-      if (isPointInPoly(pt, berkheidePolygon)) {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#fee2e2; color:#dc2626;">&#9888; Cursor in Natura 2000 Berkheide (STRIKT VERBODEN)</span>';
-      } else if (isPointInPoly(pt, coepelduynenPolygon)) {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#fee2e2; color:#dc2626;">&#9888; Cursor in Natura 2000 Coepelduynen (STRIKT VERBODEN)</span>';
-      } else if (isPointInPoly(pt, unmannedValleyPolygon)) {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#fef3c7; color:#d97706;">&#9888; Cursor in Unmanned Valley (PPR Autorisatie Vereist)</span>';
-      } else if (isPointInPoly(pt, beachSarPolygon)) {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#ede9fe; color:#7c3aed;">&#9875; Cursor in KNRM Kuststrook (SAR Prioriteit)</span>';
-      } else if (isPointInPoly(pt, urbanPolygon)) {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#e0f2fe; color:#0369a1;">&#9432; Cursor in Bebouwde Kom (A1/A2 gereguleerd)</span>';
-      } else {
-        feedback.innerHTML = '<span class="zone-eval-badge" style="background:#dcfce7; color:#15803d;">&#10003; Open Luchtruim Klasse G (Max 120m AGL)</span>';
+    function evaluatePoint(lat, lng) {
+      if (pointInPolygon(lat, lng, berkheidePoly)) {
+        return { label: 'Natura 2000 Berkheide — Verboden zonder vergunning', bg: 'rgba(220, 38, 38, 0.25)', color: '#fca5a5' };
       }
+      if (pointInPolygon(lat, lng, coepelduynenPoly)) {
+        return { label: 'Natura 2000 Coepelduynen — Verboden zonder vergunning', bg: 'rgba(220, 38, 38, 0.25)', color: '#fca5a5' };
+      }
+      if (pointInPolygon(lat, lng, valleyPoly)) {
+        return { label: 'Unmanned Valley — PPR / Toestemming vereist', bg: 'rgba(217, 119, 6, 0.25)', color: '#fcd34d' };
+      }
+      if (pointInPolygon(lat, lng, knrmCorridorPoly)) {
+        return { label: 'KNRM / Kustzone — Voorrang hulpdiensten', bg: 'rgba(139, 92, 246, 0.25)', color: '#ddd6fe' };
+      }
+      if (pointInPolygon(lat, lng, centrumPoly)) {
+        return { label: 'Katwijk Bebouwde Kom — Open A1/A2 regels van toepassing', bg: 'rgba(2, 132, 199, 0.25)', color: '#7dd3fc' };
+      }
+      return { label: 'Buiten gemarkeerde zones — Controleer LVNL GoDrone & NOTAMs', bg: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8' };
+    }
+
+    const coordsEl = document.getElementById('cursor-coords');
+    const feedbackEl = document.getElementById('active-zone-feedback');
+
+    map.on('mousemove', function(e) {
+      const { lat, lng } = e.latlng;
+      coordsEl.textContent = `Lat: ${lat.toFixed(5)} | Lng: ${lng.toFixed(5)}`;
+      const ev = evaluatePoint(lat, lng);
+      feedbackEl.innerHTML = `<span class="zone-eval-badge" style="background: ${ev.bg}; color: ${ev.color};">${ev.label}</span>`;
     });
 
-    // Interactive Click Inspector
     map.on('click', function(e) {
-      var pt = e.latlng;
-      var lat = pt.lat.toFixed(5);
-      var lng = pt.lng.toFixed(5);
-      
-      var statusTitle = "Open Categorie Toegestaan";
-      var statusColor = "#16a34a";
-      var statusMsg = "Deze locatie valt in ongecontroleerd Klasse G luchtruim (tot 120m AGL). EASA standaardregels van toepassing.";
-
-      if (isPointInPoly(pt, berkheidePolygon)) {
-        statusTitle = "Natura 2000 Berkheide - NO FLY ZONE";
-        statusColor = "#dc2626";
-        statusMsg = "Vluchten zijn hier ten strengste verboden conform art. 11.2 Omgevingswet. Verstoring van beschermde fauna is een economisch delict.";
-      } else if (isPointInPoly(pt, coepelduynenPolygon)) {
-        statusTitle = "Natura 2000 Coepelduynen - NO FLY ZONE";
-        statusColor = "#dc2626";
-        statusMsg = "Strikte no-fly zone voor alle dronecategorieën behoudens goedgekeurde provinciale natuurontheffing.";
-      } else if (isPointInPoly(pt, unmannedValleyPolygon)) {
-        statusTitle = "Unmanned Valley Testcorridor - PPR";
-        statusColor = "#d97706";
-        statusMsg = "Gecontroleerd drone-fieldlab. Vluchten alleen toegestaan na voorafgaande slot-toewijzing door Unmanned Valley Operations.";
-      } else if (isPointInPoly(pt, beachSarPolygon)) {
-        statusTitle = "KNRM & Kustveiligheidszone";
-        statusColor = "#8b5cf6";
-        statusMsg = "Verbod op vliegen over badgasten. Onmiddellijke landingsplicht bij nadering SAR-helikopter of KNRM-actie.";
-      } else if (isPointInPoly(pt, urbanPolygon)) {
-        statusTitle = "Katwijk Woonkern (Bebouwde Kom)";
-        statusColor = "#0284c7";
-        statusMsg = "A3 categorie verboden. A2 toegestaan met min. 30m afstand tot niet-betrokkenen. A1 C0/C1 toegestaan onder strikte privacywaarborgen.";
-      }
-
+      const { lat, lng } = e.latlng;
+      const ev = evaluatePoint(lat, lng);
       L.popup()
-        .setLatLng(pt)
+        .setLatLng(e.latlng)
         .setContent(`
-          <div style="font-family:'Inter',sans-serif; min-width:240px; padding:4px;">
-            <div style="font-weight:700; color:${statusColor}; font-size:0.9rem; margin-bottom:4px;">${statusTitle}</div>
-            <div style="font-size:0.75rem; color:#64748b; margin-bottom:6px;">Co&ouml;rdinaten: ${lat}, ${lng}</div>
-            <div style="font-size:0.8rem; color:#1e293b; line-height:1.4;">${statusMsg}</div>
+          <div style="padding: 0.75rem 0.9rem; font-family: Inter, sans-serif; font-size: 0.8rem; max-width: 250px;">
+            <div style="font-weight: 700; margin-bottom: 0.25rem; color: #0f172a;">Positie-evaluatie</div>
+            <div style="color: #334155; margin-bottom: 0.4rem;">${ev.label}</div>
+            <div style="font-family: monospace; font-size: 0.72rem; color: #64748b;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
           </div>
         `)
         .openOn(map);
     });
 
-    // Flight Decision Wizard logic
-    function runWizardCheck() {
-      var droneClass = document.getElementById('drone-class').value;
-      var loc = document.getElementById('flight-location').value;
-      var output = document.getElementById('wizard-output');
+    // Flight checker wizard logic
+    function updateWizard() {
+      const loc = document.getElementById('wiz-loc').value;
+      const cat = document.getElementById('wiz-cat').value;
+      const out = document.getElementById('wiz-output');
+
+      let title = '';
+      let body = '';
 
       if (loc === 'natura') {
-        output.innerHTML = `
-          <div class="wizard-result-title" style="color: #ef4444;">
-            <span>&#10006; VLUCHT STRIKT VERBODEN</span>
-          </div>
-          <p>Duingebieden Berkheide en Coepelduynen zijn beschermde Natura 2000-zones. Geen enkele drone ongeacht gewicht (&lt;250g tot &gt;25kg) mag hier opstijgen of vliegen zonder provinciale ontheffing.</p>
-        `;
-        return;
-      }
-
-      if (loc === 'uv') {
-        output.innerHTML = `
-          <div class="wizard-result-title" style="color: #f59e0b;">
-            <span>&#9874; SLOT-AUTORISATIE VEREIST (PPR)</span>
-          </div>
-          <p>Voor Unmanned Valley (Vliegkamp Valkenburg) dient u vooraf een operationeel tijdvak aan te vragen via <em>flightops@unmannedvalley.nl</em>. Remote ID en ConOps verificatie verplicht.</p>
-        `;
-        return;
-      }
-
-      if (loc === 'beach') {
-        if (droneClass === 'c3' || droneClass === 'c2') {
-          output.innerHTML = `
-            <div class="wizard-result-title" style="color: #f59e0b;">
-              <span>&#9888; HOGE VEILIGHEIDSRESTRICTIE</span>
-            </div>
-            <p>Vliegen langs het strand met zware drones (&gt;900g) vereist strikte afstand (min. 150m tot mensenmenigten voor A3, of min. 30m voor A2). Land onmiddellijk bij KNRM noodoproepen.</p>
-          `;
+        title = 'Indicatie: Niet Toegestaan (Natura 2000)';
+        body = 'In Berkheide en Coepelduynen geldt een streng vliegverbod ter bescherming van kwetsbare natuur en broedvogels. Alleen mogelijk met expliciete provinciale vergunning/ontheffing.';
+      } else if (loc === 'valley') {
+        title = 'Indicatie: Alleen Met Toestemming (PPR)';
+        body = 'Unmanned Valley op voormalig Vliegkamp Valkenburg is een gereguleerd test- en innovatiegebied. Neem vooraf contact op met de operatieleiding en controleer geldende SORA/STS- of testafspraken.';
+      } else if (loc === 'strand') {
+        title = 'Indicatie: Voorzichtig — Kust & Hulpdiensten';
+        body = 'Let op wind, zoute lucht, drukte op strand/boulevard en KNRM/SAR-verkeer. Hulpdiensten hebben altijd voorrang; land direct bij nadering van reddings- of politie-eenheden.';
+      } else {
+        if (cat === 'open-a3') {
+          title = 'Indicatie: Let Op (Open A3 in Bebouwde Kom)';
+          body = 'Categorie A3 vereist afstand tot woon-, commerciële, industriële of recreatieve gebieden en niet-betrokken personen. In de bebouwde kom van Katwijk is A3 doorgaans niet passend.';
+        } else if (cat === 'specific') {
+          title = 'Indicatie: Specific Categorie / Vergunning Check';
+          body = 'Controleer uw operationele machtiging, STS/PDRA-voorwaarden, actieve NOTAMs en lokale omgevingsbeperkingen vóór de vlucht.';
         } else {
-          output.innerHTML = `
-            <div class="wizard-result-title" style="color: #38bdf8;">
-              <span>&#9432; OPEN CATEGORIE A1 ONDER VOORWAARDEN</span>
-            </div>
-            <p>Met lichte drones (&lt;900g) mag gevlogen worden, maar vliegen direct boven groepen badgasten of zonaanbidders is verboden. Houd altijd Visual Line of Sight (VLOS).</p>
-          `;
+          title = 'Indicatie: Voorwaardelijk Toegestaan (Open A1/A2)';
+          body = 'Toegestaan binnen de limieten van uw droneklasse, max. 120 m AGL, met inachtneming van veilige afstand tot niet-betrokken personen en actuele NOTAMs.';
         }
-        return;
       }
 
-      if (loc === 'center') {
-        if (droneClass === 'c3') {
-          output.innerHTML = `
-            <div class="wizard-result-title" style="color: #ef4444;">
-              <span>&#10006; A3 VERBODEN IN BEBOUWDE KOM</span>
-            </div>
-            <p>Drones zwaarder dan 4 kg of klasse C3 vallen onder Open Categorie A3 en moeten ten minste 150 meter afstand bewaren van woonwijken en openbare wegen.</p>
-          `;
-        } else if (droneClass === 'c2') {
-          output.innerHTML = `
-            <div class="wizard-result-title" style="color: #f59e0b;">
-              <span>&#9888; CATEGORIE A2 CERTIFICAAT VEREIST</span>
-            </div>
-            <p>Vereist een EU-vaardigheidsbewijs A2, RDW exploitantenregistratie en continue handhaving van 30m buffer tot niet-betrokken personen.</p>
-          `;
-        } else {
-          output.innerHTML = `
-            <div class="wizard-result-title" style="color: #10b981;">
-              <span>&#10003; OPEN CATEGORIE A1 TOEGESTAAN</span>
-            </div>
-            <p>Met &lt;250g of C1 mag boven stedelijk gebied gevlogen worden, maar overvliegen van menigten is verboden. Respecteer de AVG privacywetgeving.</p>
-          `;
-        }
-        return;
-      }
-
-      // Default industrial
-      output.innerHTML = `
-        <div class="wizard-result-title" style="color: #10b981;">
-          <span>&#10003; OPTIMAAL VOOR INDUSTRIËLE VLIEGOPERATIES</span>
-        </div>
-        <p>Bedrijventerreinen Katwijkerbroek en 't Heen lenen zich uitstekend voor technische inspecties. Zorg voor terreintoestemming van pandeigenaren en vlieg niet boven doorgaande provinciale wegen (N206).</p>
-      `;
+      out.innerHTML = `<div class="wizard-result-title">${title}</div><p>${body}</p>`;
     }
+
+    updateWizard();
   </script>
 </body>
 </html>
