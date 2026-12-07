@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda - Komende Twee Weken</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f9;
+}
+
+h1 {
+    text-align: center;
+    color: #004578;
+}
+
+.toolbar {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    border-radius: 5px;
+    padding: 8px 14px;
+    cursor: pointer;
+    color: white;
+    font-size: 14px;
+}
+
+.new-btn {
+    background: #0078D4;
+}
+
+.new-btn:hover {
+    background: #005a9e;
+}
+
+.edit-btn {
+    background: #107C10;
+}
+
+.edit-btn:hover {
+    background: #0b5c0b;
+}
+
+.delete-btn {
+    background: #D13438;
+}
+
+.delete-btn:hover {
+    background: #a4262c;
+}
+
+.agenda {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 15px;
+}
+
+.day {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.day h3 {
+    margin-top: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+    color: #004578;
+}
+
+.event {
+    background: #eef6ff;
+    border-left: 4px solid #0078D4;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.event-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.event-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.empty {
+    color: #888;
+    font-style: italic;
+}
+
+dialog {
+    border: none;
+    border-radius: 8px;
+    width: 450px;
+    max-width: 95%;
+    padding: 20px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input,
+textarea {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Agenda - Komende Twee Weken</h1>
+
+<div class="toolbar">
+    <button class="new-btn" onclick="openDialog()">
+        Nieuwe afspraak
+    </button>
+</div>
+
+<div id="agenda" class="agenda"></div>
+
+<dialog id="appointmentDialog">
+
+<form id="appointmentForm">
+
+    <label>Datum</label>
+    <input type="date" id="date" required>
+
+    <label>Omschrijving</label>
+    <input type="text" id="description" required>
+
+    <label>Starttijd (24-uursnotatie)</label>
+    <input type="time" id="startTime" step="60" required>
+
+    <label>Eindtijd (24-uursnotatie)</label>
+    <input type="time" id="endTime" step="60" required>
+
+    <label>Locatie</label>
+    <input type="text" id="location">
+
+    <label>Opmerking</label>
+    <textarea id="notes" rows="4"></textarea>
+
+    <div class="form-buttons">
+        <button type="submit" class="new-btn">
+            Opslaan
+        </button>
+
+        <button
+            type="button"
+            class="delete-btn"
+            onclick="closeDialog()">
+            Annuleren
+        </button>
+    </div>
+
+</form>
+
+</dialog>
+
+<script>
+
+const agendaElement =
+    document.getElementById("agenda");
+
+const dialog =
+    document.getElementById("appointmentDialog");
+
+let appointments =
+    JSON.parse(
+        localStorage.getItem("appointments")
+    ) || [];
+
+let editId = null;
+
+function saveData() {
+
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(appointments)
+    );
+}
+
+function openDialog() {
+
+    editId = null;
+
+    document
+        .getElementById("appointmentForm")
+        .reset();
+
+    dialog.showModal();
+}
+
+function closeDialog() {
+    dialog.close();
+}
+
+function editAppointment(id) {
+
+    const appointment =
+        appointments.find(
+            a => a.id === id
+        );
+
+    if (!appointment) return;
+
+    document.getElementById("date")
+        .value = appointment.date;
+
+    document.getElementById("description")
+        .value = appointment.description;
+
+    document.getElementById("startTime")
+        .value = appointment.startTime;
+
+    document.getElementById("endTime")
+        .value = appointment.endTime;
+
+    document.getElementById("location")
+        .value = appointment.location;
+
+    document.getElementById("notes")
+        .value = appointment.notes;
+
+    editId = id;
+
+    dialog.showModal();
+}
+
+function deleteAppointment(id) {
+
+    if (!confirm(
+        "Weet u zeker dat u deze afspraak wilt verwijderen?"
+    )) {
+        return;
+    }
+
+    appointments =
+        appointments.filter(
+            item => item.id !== id
+        );
+
+    saveData();
+    renderAgenda();
+}
+
+document
+.getElementById("appointmentForm")
+.addEventListener(
+    "submit",
+    function(event){
+
+        event.preventDefault();
+
+        const appointment = {
+
+            id:
+                editId === null
+                ? Date.now()
+                : editId,
+
+            date:
+                document.getElementById("date").value,
+
+            description:
+                document.getElementById(
+                    "description"
+                ).value,
+
+            startTime:
+                document.getElementById(
+                    "startTime"
+                ).value,
+
+            endTime:
+                document.getElementById(
+                    "endTime"
+                ).value,
+
+            location:
+                document.getElementById(
+                    "location"
+                ).value,
+
+            notes:
+                document.getElementById(
+                    "notes"
+                ).value
+        };
+
+        if (editId === null) {
+
+            appointments.push(
+                appointment
+            );
+
+        } else {
+
+            const index =
+                appointments.findIndex(
+                    a => a.id === editId
+                );
+
+            appointments[index] =
+                appointment;
+
+            editId = null;
+        }
+
+        saveData();
+
+        closeDialog();
+
+        renderAgenda();
+    }
+);
+
+function renderAgenda() {
+
+    agendaElement.innerHTML = "";
+
+    const today =
+        new Date();
+
+    for (
+        let i = 0;
+        i < 14;
+        i++
+    ) {
+
+        const dayDate =
+            new Date(today);
+
+        dayDate.setDate(
+            today.getDate() + i
+        );
+
+        const dateKey =
+            dayDate
+            .toISOString()
+            .split("T")[0];
+
+        const dayDiv =
+            document.createElement("div");
+
+        dayDiv.className =
+            "day";
+
+        const title =
+            document.createElement("h3");
+
+        title.textContent =
+            dayDate.toLocaleDateString(
+                "nl-NL",
+                {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+        dayDiv.appendChild(title);
+
+        const events =
+            appointments
+            .filter(
+                item =>
+                item.date === dateKey
+            )
+            .sort(
+                (a,b) =>
+                a.startTime.localeCompare(
+                    b.startTime
+                )
+            );
+
+        if (
+            events.length === 0
+        ) {
+
+            const empty =
+                document.createElement(
+                    "div"
+                );
+
+            empty.className =
+                "empty";
+
+            empty.textContent =
+                "Geen afspraken";
+
+            dayDiv
+            .appendChild(empty);
+        }
+
+        events.forEach(
+            item => {
+
+            const eventDiv =
+                document.createElement(
+                    "div"
+                );
+
+            eventDiv.className =
+                "event";
+
+            eventDiv.innerHTML = `
+                <div class="event-title">
+                    ${item.description}
+                </div>
+
+                <div>
+                    🕒
+                    ${item.startTime}
+                    -
+                    ${item.endTime}
+                </div>
+
+                <div>
+                    📍
+                    ${item.location || "-"}
+                </div>
+
+                <div>
+                    📝
+                    ${item.notes || "-"}
+                </div>
+
+                <div class="event-actions">
+
+                    <button
+                        class="edit-btn"
+                        onclick="editAppointment(${item.id})">
+                        Bewerken
+                    </button>
+
+                    <button
+                        class="delete-btn"
+                        onclick="deleteAppointment(${item.id})">
+                        Verwijderen
+                    </button>
+
+                </div>
+            `;
+
+            dayDiv.appendChild(
+                eventDiv
+            );
+        });
+
+        agendaElement.appendChild(
+            dayDiv
+        );
+    }
+}
+
+renderAgenda();
+
+</script>
+
+</body>
+</html>
