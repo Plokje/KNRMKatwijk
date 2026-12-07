@@ -320,7 +320,7 @@
             max-width: 500px;
             border-radius: 14px;
             box-shadow: var(--shadow-lg);
-            overflow: hidden;
+            overflow: visible;
             animation: slideIn 0.18s ease-out;
         }
 
@@ -361,6 +361,7 @@
 
         .form-group {
             margin-bottom: 14px;
+            position: relative;
         }
 
         .form-row {
@@ -423,9 +424,164 @@
             padding: 14px 22px;
             background: #f8fafc;
             border-top: 1px solid #e2e8f0;
+            border-radius: 0 0 14px 14px;
             display: flex;
             justify-content: flex-end;
             gap: 10px;
+        }
+
+        /* Custom Date Input & Calendar Picker */
+        .date-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .date-input-wrapper input {
+            padding-right: 40px;
+            cursor: pointer;
+            background-color: #ffffff;
+        }
+
+        .calendar-toggle-btn {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.15rem;
+            padding: 4px 6px;
+            color: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-toggle-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        .datepicker-popover {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: 300px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 14px;
+            z-index: 1100;
+            display: none;
+        }
+
+        .datepicker-popover.open {
+            display: block;
+        }
+
+        .dp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .dp-month-year {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            text-transform: capitalize;
+        }
+
+        .dp-nav-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dp-nav-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .dp-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .dp-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .dp-day {
+            height: 34px;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .dp-day:hover:not(.empty) {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .dp-day.today {
+            border: 1.5px solid var(--today-border);
+            background: var(--today-bg);
+            font-weight: 700;
+        }
+
+        .dp-day.selected {
+            background: var(--primary) !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        .dp-day.empty {
+            cursor: default;
+        }
+
+        .dp-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .dp-footer button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .dp-footer button:hover {
+            background: var(--primary-light);
         }
     </style>
 </head>
@@ -465,8 +621,34 @@
 
                 <div class="form-group">
                     <label for="eventDate">Datum *</label>
-                    <input type="text" id="eventDate" placeholder="dd/mm/jjjj" maxlength="10" required>
-                    <div class="hint">Formaat: dd/mm/jjjj (bijv. 14/12/2026)</div>
+                    <div class="date-input-wrapper">
+                        <input type="text" id="eventDate" placeholder="dd/mm/jjjj" maxlength="10" autocomplete="off" required>
+                        <button type="button" class="calendar-toggle-btn" id="calendarToggleBtn" title="Kies datum in kalender" aria-label="Kies datum in kalender">&#128197;</button>
+                    </div>
+                    <div class="hint">Kies een datum via de kalender of typ dd/mm/jjjj (bijv. 07/12/2026)</div>
+
+                    <!-- Pop-up Kalender voor invoerveld Datum -->
+                    <div class="datepicker-popover" id="datepickerPopover">
+                        <div class="dp-header">
+                            <button type="button" class="dp-nav-btn" id="dpPrevMonth" aria-label="Vorige maand">&lsaquo;</button>
+                            <span class="dp-month-year" id="dpMonthYear"></span>
+                            <button type="button" class="dp-nav-btn" id="dpNextMonth" aria-label="Volgende maand">&rsaquo;</button>
+                        </div>
+                        <div class="dp-weekdays">
+                            <div>Ma</div>
+                            <div>Di</div>
+                            <div>Wo</div>
+                            <div>Do</div>
+                            <div>Vr</div>
+                            <div>Za</div>
+                            <div>Zo</div>
+                        </div>
+                        <div class="dp-days" id="dpDaysGrid"></div>
+                        <div class="dp-footer">
+                            <button type="button" id="dpTodayBtn">Vandaag</button>
+                            <button type="button" id="dpCloseBtn">Sluiten</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -508,6 +690,7 @@
 <script>
     const STORAGE_KEY = 'nl_agenda_afspraken_v1';
     const DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+    const MAANDEN_VOL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 
     // Startdatum van het 2-weken overzicht (standaard vandaag, op 00:00:00)
     let viewStartDate = normalizeDate(new Date());
@@ -662,6 +845,115 @@
         }
     }
 
+    // Kalender Datepicker voor het invoerveld Datum (dd/mm/jjjj)
+    const dateInput = document.getElementById('eventDate');
+    const dpPopover = document.getElementById('datepickerPopover');
+    const dpMonthYear = document.getElementById('dpMonthYear');
+    const dpDaysGrid = document.getElementById('dpDaysGrid');
+    let dpCurrentMonth = new Date().getMonth();
+    let dpCurrentYear = new Date().getFullYear();
+
+    function renderDatepicker() {
+        dpMonthYear.textContent = `${MAANDEN_VOL[dpCurrentMonth]} ${dpCurrentYear}`;
+        dpDaysGrid.innerHTML = '';
+
+        const firstDayOfMonth = new Date(dpCurrentYear, dpCurrentMonth, 1);
+        // Maandag = 0, Zondag = 6
+        const startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
+        const daysInMonth = new Date(dpCurrentYear, dpCurrentMonth + 1, 0).getDate();
+
+        const todayStr = formatDateNL(new Date());
+        const selectedStr = dateInput.value.trim();
+
+        for (let i = 0; i < startWeekday; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'dp-day empty';
+            dpDaysGrid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cellDate = new Date(dpCurrentYear, dpCurrentMonth, day);
+            const cellDateStr = formatDateNL(cellDate);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dp-day';
+            btn.textContent = day;
+
+            if (cellDateStr === todayStr) btn.classList.add('today');
+            if (cellDateStr === selectedStr) btn.classList.add('selected');
+
+            btn.addEventListener('click', () => {
+                dateInput.value = cellDateStr;
+                closeDatepicker();
+            });
+
+            dpDaysGrid.appendChild(btn);
+        }
+    }
+
+    function openDatepicker() {
+        const parsed = parseDateNL(dateInput.value);
+        const refDate = parsed || new Date();
+        dpCurrentMonth = refDate.getMonth();
+        dpCurrentYear = refDate.getFullYear();
+        renderDatepicker();
+        dpPopover.classList.add('open');
+    }
+
+    function closeDatepicker() {
+        dpPopover.classList.remove('open');
+    }
+
+    document.getElementById('calendarToggleBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (dpPopover.classList.contains('open')) {
+            closeDatepicker();
+        } else {
+            openDatepicker();
+        }
+    });
+
+    dateInput.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!dpPopover.classList.contains('open')) {
+            openDatepicker();
+        }
+    });
+
+    dpPopover.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    document.getElementById('dpPrevMonth').addEventListener('click', () => {
+        dpCurrentMonth--;
+        if (dpCurrentMonth < 0) {
+            dpCurrentMonth = 11;
+            dpCurrentYear--;
+        }
+        renderDatepicker();
+    });
+
+    document.getElementById('dpNextMonth').addEventListener('click', () => {
+        dpCurrentMonth++;
+        if (dpCurrentMonth > 11) {
+            dpCurrentMonth = 0;
+            dpCurrentYear++;
+        }
+        renderDatepicker();
+    });
+
+    document.getElementById('dpTodayBtn').addEventListener('click', () => {
+        const today = new Date();
+        dateInput.value = formatDateNL(today);
+        dpCurrentMonth = today.getMonth();
+        dpCurrentYear = today.getFullYear();
+        renderDatepicker();
+        closeDatepicker();
+    });
+
+    document.getElementById('dpCloseBtn').addEventListener('click', closeDatepicker);
+
     // Modal & Formulier logica
     const modal = document.getElementById('eventModal');
     const form = document.getElementById('eventForm');
@@ -679,6 +971,7 @@
 
     function openModal(eventToEdit = null) {
         clearError();
+        closeDatepicker();
         form.reset();
 
         if (eventToEdit) {
@@ -699,15 +992,15 @@
         }
 
         modal.classList.add('open');
-        document.getElementById('eventDescription').focus();
     }
 
     function closeModal() {
+        closeDatepicker();
         modal.classList.remove('open');
     }
 
-    // Automatisch slashes toevoegen bij typen van datum (dd/mm/jjjj)
-    document.getElementById('eventDate').addEventListener('input', function(e) {
+    // Automatisch slashes toevoegen bij handmatig typen van datum (dd/mm/jjjj)
+    dateInput.addEventListener('input', function(e) {
         let v = e.target.value.replace(/\D/g, '').slice(0, 8);
         if (v.length >= 5) {
             e.target.value = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
@@ -715,6 +1008,12 @@
             e.target.value = `${v.slice(0, 2)}/${v.slice(2)}`;
         } else {
             e.target.value = v;
+        }
+        const parsed = parseDateNL(e.target.value);
+        if (parsed) {
+            dpCurrentMonth = parsed.getMonth();
+            dpCurrentYear = parsed.getFullYear();
+            if (dpPopover.classList.contains('open')) renderDatepicker();
         }
     });
 
@@ -744,7 +1043,7 @@
 
         const parsedDate = parseDateNL(dateStr);
         if (!parsedDate) {
-            showError('Vul een geldige datum in volgens het formaat dd/mm/jjjj (bijv. 14/12/2026).');
+            showError('Vul een geldige datum in volgens het formaat dd/mm/jjjj (bijv. 07/12/2026).');
             return;
         }
         if (!description) {
@@ -801,12 +1100,16 @@
         renderCalendar();
     };
 
-    // Navigatie knoppen
+    // Navigatie knoppen & sluiten van popups
     document.getElementById('openModalBtn').addEventListener('click', () => openModal());
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('cancelBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+        if (e.target === modal) {
+            closeModal();
+        } else {
+            closeDatepicker();
+        }
     });
 
     document.getElementById('prevWeekBtn').addEventListener('click', () => {
