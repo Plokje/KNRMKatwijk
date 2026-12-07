@@ -1,492 +1,815 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agenda - Komende Twee Weken</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda - Komende Twee Weken</title>
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --today-bg: #fef9c3;
+            --today-border: #eab308;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
 
-<style>
-* {
-    box-sizing: border-box;
-}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background: #f4f6f9;
-}
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
 
-h1 {
-    text-align: center;
-    color: #004578;
-}
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-.toolbar {
-    text-align: center;
-    margin-bottom: 20px;
-}
+        /* Header */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-card);
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
 
-button {
-    border: none;
-    border-radius: 5px;
-    padding: 8px 14px;
-    cursor: pointer;
-    color: white;
-    font-size: 14px;
-}
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
 
-.new-btn {
-    background: #0078D4;
-}
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
 
-.new-btn:hover {
-    background: #005a9e;
-}
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-.edit-btn {
-    background: #107C10;
-}
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
 
-.edit-btn:hover {
-    background: #0b5c0b;
-}
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
 
-.delete-btn {
-    background: #D13438;
-}
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
 
-.delete-btn:hover {
-    background: #a4262c;
-}
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
 
-.agenda {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 15px;
-}
+        .btn-secondary:hover {
+            background-color: #f1f5f9;
+        }
 
-.day {
-    background: white;
-    border-radius: 8px;
-    padding: 15px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-}
+        .btn-danger {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
 
-.day h3 {
-    margin-top: 0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #ddd;
-    color: #004578;
-}
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
 
-.event {
-    background: #eef6ff;
-    border-left: 4px solid #0078D4;
-    padding: 10px;
-    margin-bottom: 8px;
-    border-radius: 4px;
-}
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
 
-.event-title {
-    font-weight: bold;
-    margin-bottom: 5px;
-}
+        /* Week Sections */
+        .week-section {
+            margin-bottom: 28px;
+        }
 
-.event-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
-}
+        .week-label {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-.empty {
-    color: #888;
-    font-style: italic;
-}
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
 
-dialog {
-    border: none;
-    border-radius: 8px;
-    width: 450px;
-    max-width: 95%;
-    padding: 20px;
-}
+        @media (max-width: 1150px) {
+            .week-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
 
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+        @media (max-width: 768px) {
+            .week-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
 
-label {
-    font-weight: bold;
-}
+        @media (max-width: 480px) {
+            .week-grid {
+                grid-template-columns: 1fr;
+            }
+        }
 
-input,
-textarea {
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
+        /* Day Cards */
+        .day-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
 
-.form-buttons {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
-}
-</style>
+        .day-card.is-today {
+            border: 2px solid var(--today-border);
+        }
+
+        .day-header {
+            padding: 10px 12px;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-card.is-today .day-header {
+            background: var(--today-bg);
+            border-bottom-color: var(--today-border);
+        }
+
+        .day-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: capitalize;
+        }
+
+        .day-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .today-badge {
+            background: var(--today-border);
+            color: #422006;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            margin-left: 4px;
+        }
+
+        .day-body {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .empty-day {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            text-align: center;
+            margin: auto 0;
+            font-style: italic;
+        }
+
+        /* Event Item */
+        .event-item {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            transition: transform 0.1s ease;
+        }
+
+        .event-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .event-time {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+        }
+
+        .event-title {
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .event-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .event-note {
+            font-size: 0.76rem;
+            color: #475569;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px dashed #cbd5e1;
+            font-style: italic;
+            word-break: break-word;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            justify-content: flex-end;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: slideIn 0.18s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: border-color 0.15s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
 </head>
 <body>
 
-<h1>Agenda - Komende Twee Weken</h1>
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h1>Mijn Agenda</h1>
+            <p id="periodSubtitle">Overzicht komende twee weken</p>
+        </div>
+        <div class="header-controls">
+            <button type="button" class="btn btn-secondary" id="prevWeekBtn">&larr; Vorige week</button>
+            <button type="button" class="btn btn-secondary" id="todayBtn">Vandaag</button>
+            <button type="button" class="btn btn-secondary" id="nextWeekBtn">Volgende week &rarr;</button>
+            <button type="button" class="btn btn-primary" id="openModalBtn">+ Nieuwe afspraak</button>
+        </div>
+    </header>
 
-<div class="toolbar">
-    <button class="new-btn" onclick="openDialog()">
-        Nieuwe afspraak
-    </button>
+    <main id="calendarContainer"></main>
 </div>
 
-<div id="agenda" class="agenda"></div>
+<!-- Invoer & Bewerk Formulier Modal -->
+<div class="modal-backdrop" id="eventModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <h2 id="modalTitle">Nieuwe afspraak toevoegen</h2>
+            <button type="button" class="close-btn" id="closeModalBtn" aria-label="Sluiten">&times;</button>
+        </div>
+        <form id="eventForm" novalidate>
+            <div class="modal-body">
+                <div class="error-msg" id="formError"></div>
+                <input type="hidden" id="eventId">
 
-<dialog id="appointmentDialog">
+                <div class="form-group">
+                    <label for="eventDate">Datum *</label>
+                    <input type="text" id="eventDate" placeholder="dd/mm/jjjj" maxlength="10" required>
+                    <div class="hint">Formaat: dd/mm/jjjj (bijv. 14/12/2026)</div>
+                </div>
 
-<form id="appointmentForm">
+                <div class="form-group">
+                    <label for="eventDescription">Omschrijving *</label>
+                    <input type="text" id="eventDescription" placeholder="Bijv. Tandarts, Teamoverleg..." required>
+                </div>
 
-    <label>Datum</label>
-    <input type="date" id="date" required>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventStartTime">Starttijd (24u) *</label>
+                        <input type="text" id="eventStartTime" placeholder="uu:mm" maxlength="5" required>
+                        <div class="hint">Bijv. 09:00 of 14:30</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventEndTime">Eindtijd (24u) *</label>
+                        <input type="text" id="eventEndTime" placeholder="uu:mm" maxlength="5" required>
+                        <div class="hint">Bijv. 10:00 of 16:00</div>
+                    </div>
+                </div>
 
-    <label>Omschrijving</label>
-    <input type="text" id="description" required>
+                <div class="form-group">
+                    <label for="eventLocation">Locatie</label>
+                    <input type="text" id="eventLocation" placeholder="Bijv. Kantoor, Online, Katwijk...">
+                </div>
 
-    <label>Starttijd (24-uursnotatie)</label>
-    <input type="time" id="startTime" step="60" required>
-
-    <label>Eindtijd (24-uursnotatie)</label>
-    <input type="time" id="endTime" step="60" required>
-
-    <label>Locatie</label>
-    <input type="text" id="location">
-
-    <label>Opmerking</label>
-    <textarea id="notes" rows="4"></textarea>
-
-    <div class="form-buttons">
-        <button type="submit" class="new-btn">
-            Opslaan
-        </button>
-
-        <button
-            type="button"
-            class="delete-btn"
-            onclick="closeDialog()">
-            Annuleren
-        </button>
+                <div class="form-group">
+                    <label for="eventNote">Opmerking</label>
+                    <textarea id="eventNote" placeholder="Eventuele extra details of notities..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Annuleren</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">Afspraak opslaan</button>
+            </div>
+        </form>
     </div>
-
-</form>
-
-</dialog>
+</div>
 
 <script>
+    const STORAGE_KEY = 'nl_agenda_afspraken_v1';
+    const DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 
-const agendaElement =
-    document.getElementById("agenda");
+    // Startdatum van het 2-weken overzicht (standaard vandaag, op 00:00:00)
+    let viewStartDate = normalizeDate(new Date());
 
-const dialog =
-    document.getElementById("appointmentDialog");
-
-let appointments =
-    JSON.parse(
-        localStorage.getItem("appointments")
-    ) || [];
-
-let editId = null;
-
-function saveData() {
-
-    localStorage.setItem(
-        "appointments",
-        JSON.stringify(appointments)
-    );
-}
-
-function openDialog() {
-
-    editId = null;
-
-    document
-        .getElementById("appointmentForm")
-        .reset();
-
-    dialog.showModal();
-}
-
-function closeDialog() {
-    dialog.close();
-}
-
-function editAppointment(id) {
-
-    const appointment =
-        appointments.find(
-            a => a.id === id
-        );
-
-    if (!appointment) return;
-
-    document.getElementById("date")
-        .value = appointment.date;
-
-    document.getElementById("description")
-        .value = appointment.description;
-
-    document.getElementById("startTime")
-        .value = appointment.startTime;
-
-    document.getElementById("endTime")
-        .value = appointment.endTime;
-
-    document.getElementById("location")
-        .value = appointment.location;
-
-    document.getElementById("notes")
-        .value = appointment.notes;
-
-    editId = id;
-
-    dialog.showModal();
-}
-
-function deleteAppointment(id) {
-
-    if (!confirm(
-        "Weet u zeker dat u deze afspraak wilt verwijderen?"
-    )) {
-        return;
+    function normalizeDate(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
     }
 
-    appointments =
-        appointments.filter(
-            item => item.id !== id
-        );
+    // Formatteer Date object naar dd/mm/jjjj
+    function formatDateNL(date) {
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const yyyy = date.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+    }
 
-    saveData();
-    renderAgenda();
-}
-
-document
-.getElementById("appointmentForm")
-.addEventListener(
-    "submit",
-    function(event){
-
-        event.preventDefault();
-
-        const appointment = {
-
-            id:
-                editId === null
-                ? Date.now()
-                : editId,
-
-            date:
-                document.getElementById("date").value,
-
-            description:
-                document.getElementById(
-                    "description"
-                ).value,
-
-            startTime:
-                document.getElementById(
-                    "startTime"
-                ).value,
-
-            endTime:
-                document.getElementById(
-                    "endTime"
-                ).value,
-
-            location:
-                document.getElementById(
-                    "location"
-                ).value,
-
-            notes:
-                document.getElementById(
-                    "notes"
-                ).value
-        };
-
-        if (editId === null) {
-
-            appointments.push(
-                appointment
-            );
-
-        } else {
-
-            const index =
-                appointments.findIndex(
-                    a => a.id === editId
-                );
-
-            appointments[index] =
-                appointment;
-
-            editId = null;
+    // Parse dd/mm/jjjj naar Date object (geeft null terug bij ongeldige datum)
+    function parseDateNL(str) {
+        const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+        if (!match) return null;
+        const day = parseInt(match[1], 10);
+        const month = parseInt(match[2], 10);
+        const year = parseInt(match[3], 10);
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        const date = new Date(year, month - 1, day);
+        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+            return null;
         }
-
-        saveData();
-
-        closeDialog();
-
-        renderAgenda();
+        return date;
     }
-);
 
-function renderAgenda() {
+    // Valideer 24-uurs tijdnotatie (HH:MM)
+    function isValidTime24(str) {
+        return /^([01]\d|2[0-3]):([0-5]\d)$/.test(str.trim());
+    }
 
-    agendaElement.innerHTML = "";
+    // Bereken ISO weeknummer
+    function getWeekNumber(d) {
+        const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        const dayNum = date.getUTCDay() || 7;
+        date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
 
-    const today =
-        new Date();
+    // Opslag functies
+    function loadEvents() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            return [];
+        }
+    }
 
-    for (
-        let i = 0;
-        i < 14;
-        i++
-    ) {
+    function saveEvents(events) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    }
 
-        const dayDate =
-            new Date(today);
+    // XSS bescherming
+    function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
 
-        dayDate.setDate(
-            today.getDate() + i
-        );
+    // Render de komende 14 dagen (2 weken)
+    function renderCalendar() {
+        const container = document.getElementById('calendarContainer');
+        const subtitle = document.getElementById('periodSubtitle');
+        container.innerHTML = '';
 
-        const dateKey =
-            dayDate
-            .toISOString()
-            .split("T")[0];
+        const events = loadEvents();
+        const todayStr = formatDateNL(new Date());
 
-        const dayDiv =
-            document.createElement("div");
+        const endViewDate = new Date(viewStartDate);
+        endViewDate.setDate(viewStartDate.getDate() + 13);
+        subtitle.textContent = `Periode: ${formatDateNL(viewStartDate)} t/m ${formatDateNL(endViewDate)}`;
 
-        dayDiv.className =
-            "day";
+        for (let weekIdx = 0; weekIdx < 2; weekIdx++) {
+            const weekStart = new Date(viewStartDate);
+            weekStart.setDate(viewStartDate.getDate() + weekIdx * 7);
+            const weekNum = getWeekNumber(weekStart);
 
-        const title =
-            document.createElement("h3");
+            const section = document.createElement('section');
+            section.className = 'week-section';
 
-        title.textContent =
-            dayDate.toLocaleDateString(
-                "nl-NL",
-                {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
+            const label = document.createElement('div');
+            label.className = 'week-label';
+            label.textContent = `${weekIdx === 0 ? 'Week 1' : 'Week 2'} (Week ${weekNum})`;
+            section.appendChild(label);
+
+            const grid = document.createElement('div');
+            grid.className = 'week-grid';
+
+            for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+                const currentDate = new Date(weekStart);
+                currentDate.setDate(weekStart.getDate() + dayOffset);
+                const dateStr = formatDateNL(currentDate);
+                const isToday = dateStr === todayStr;
+
+                const dayCard = document.createElement('div');
+                dayCard.className = `day-card${isToday ? ' is-today' : ''}`;
+
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.innerHTML = `
+                    <div>
+                        <span class="day-name">${DAGEN[currentDate.getDay()]}</span>
+                        ${isToday ? '<span class="today-badge">Vandaag</span>' : ''}
+                    </div>
+                    <span class="day-date">${dateStr}</span>
+                `;
+                dayCard.appendChild(dayHeader);
+
+                const dayBody = document.createElement('div');
+                dayBody.className = 'day-body';
+
+                const dayEvents = events
+                    .filter(ev => ev.date === dateStr)
+                    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+                if (dayEvents.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-day';
+                    empty.textContent = 'Geen afspraken';
+                    dayBody.appendChild(empty);
+                } else {
+                    dayEvents.forEach(ev => {
+                        const item = document.createElement('div');
+                        item.className = 'event-item';
+                        item.innerHTML = `
+                            <div class="event-time">${escapeHTML(ev.startTime)} - ${escapeHTML(ev.endTime)}</div>
+                            <div class="event-title">${escapeHTML(ev.description)}</div>
+                            ${ev.location ? `<div class="event-meta">📍 ${escapeHTML(ev.location)}</div>` : ''}
+                            ${ev.note ? `<div class="event-note">${escapeHTML(ev.note)}</div>` : ''}
+                            <div class="event-actions">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="editEvent('${ev.id}')">Bewerken</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteEvent('${ev.id}')">Verwijderen</button>
+                            </div>
+                        `;
+                        dayBody.appendChild(item);
+                    });
                 }
-            );
 
-        dayDiv.appendChild(title);
+                dayCard.appendChild(dayBody);
+                grid.appendChild(dayCard);
+            }
 
-        const events =
-            appointments
-            .filter(
-                item =>
-                item.date === dateKey
-            )
-            .sort(
-                (a,b) =>
-                a.startTime.localeCompare(
-                    b.startTime
-                )
-            );
+            section.appendChild(grid);
+            container.appendChild(section);
+        }
+    }
 
-        if (
-            events.length === 0
-        ) {
+    // Modal & Formulier logica
+    const modal = document.getElementById('eventModal');
+    const form = document.getElementById('eventForm');
+    const errorBox = document.getElementById('formError');
 
-            const empty =
-                document.createElement(
-                    "div"
-                );
+    function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+    }
 
-            empty.className =
-                "empty";
+    function clearError() {
+        errorBox.textContent = '';
+        errorBox.style.display = 'none';
+    }
 
-            empty.textContent =
-                "Geen afspraken";
+    function openModal(eventToEdit = null) {
+        clearError();
+        form.reset();
 
-            dayDiv
-            .appendChild(empty);
+        if (eventToEdit) {
+            document.getElementById('modalTitle').textContent = 'Afspraak bewerken';
+            document.getElementById('saveBtn').textContent = 'Wijzigingen opslaan';
+            document.getElementById('eventId').value = eventToEdit.id;
+            document.getElementById('eventDate').value = eventToEdit.date;
+            document.getElementById('eventDescription').value = eventToEdit.description;
+            document.getElementById('eventStartTime').value = eventToEdit.startTime;
+            document.getElementById('eventEndTime').value = eventToEdit.endTime;
+            document.getElementById('eventLocation').value = eventToEdit.location || '';
+            document.getElementById('eventNote').value = eventToEdit.note || '';
+        } else {
+            document.getElementById('modalTitle').textContent = 'Nieuwe afspraak toevoegen';
+            document.getElementById('saveBtn').textContent = 'Afspraak opslaan';
+            document.getElementById('eventId').value = '';
+            document.getElementById('eventDate').value = formatDateNL(new Date());
         }
 
-        events.forEach(
-            item => {
-
-            const eventDiv =
-                document.createElement(
-                    "div"
-                );
-
-            eventDiv.className =
-                "event";
-
-            eventDiv.innerHTML = `
-                <div class="event-title">
-                    ${item.description}
-                </div>
-
-                <div>
-                    🕒
-                    ${item.startTime}
-                    -
-                    ${item.endTime}
-                </div>
-
-                <div>
-                    📍
-                    ${item.location || "-"}
-                </div>
-
-                <div>
-                    📝
-                    ${item.notes || "-"}
-                </div>
-
-                <div class="event-actions">
-
-                    <button
-                        class="edit-btn"
-                        onclick="editAppointment(${item.id})">
-                        Bewerken
-                    </button>
-
-                    <button
-                        class="delete-btn"
-                        onclick="deleteAppointment(${item.id})">
-                        Verwijderen
-                    </button>
-
-                </div>
-            `;
-
-            dayDiv.appendChild(
-                eventDiv
-            );
-        });
-
-        agendaElement.appendChild(
-            dayDiv
-        );
+        modal.classList.add('open');
+        document.getElementById('eventDescription').focus();
     }
-}
 
-renderAgenda();
+    function closeModal() {
+        modal.classList.remove('open');
+    }
 
+    // Automatisch slashes toevoegen bij typen van datum (dd/mm/jjjj)
+    document.getElementById('eventDate').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+        if (v.length >= 5) {
+            e.target.value = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
+        } else if (v.length >= 3) {
+            e.target.value = `${v.slice(0, 2)}/${v.slice(2)}`;
+        } else {
+            e.target.value = v;
+        }
+    });
+
+    // Automatisch dubbele punt toevoegen bij typen van 24u tijd (uu:mm)
+    ['eventStartTime', 'eventEndTime'].forEach(id => {
+        document.getElementById(id).addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+            if (v.length >= 3) {
+                e.target.value = `${v.slice(0, 2)}:${v.slice(2)}`;
+            } else {
+                e.target.value = v;
+            }
+        });
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearError();
+
+        const id = document.getElementById('eventId').value;
+        const dateStr = document.getElementById('eventDate').value.trim();
+        const description = document.getElementById('eventDescription').value.trim();
+        const startTime = document.getElementById('eventStartTime').value.trim();
+        const endTime = document.getElementById('eventEndTime').value.trim();
+        const location = document.getElementById('eventLocation').value.trim();
+        const note = document.getElementById('eventNote').value.trim();
+
+        const parsedDate = parseDateNL(dateStr);
+        if (!parsedDate) {
+            showError('Vul een geldige datum in volgens het formaat dd/mm/jjjj (bijv. 14/12/2026).');
+            return;
+        }
+        if (!description) {
+            showError('Vul een omschrijving in.');
+            return;
+        }
+        if (!isValidTime24(startTime)) {
+            showError('Vul een geldige 24-uurs starttijd in (uu:mm, bijv. 09:00 of 14:30).');
+            return;
+        }
+        if (!isValidTime24(endTime)) {
+            showError('Vul een geldige 24-uurs eindtijd in (uu:mm, bijv. 10:30 of 17:00).');
+            return;
+        }
+        if (endTime <= startTime) {
+            showError('De eindtijd moet na de starttijd liggen.');
+            return;
+        }
+
+        const events = loadEvents();
+
+        if (id) {
+            const idx = events.findIndex(ev => ev.id === id);
+            if (idx !== -1) {
+                events[idx] = { id, date: dateStr, description, startTime, endTime, location, note };
+            }
+        } else {
+            events.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                date: dateStr,
+                description,
+                startTime,
+                endTime,
+                location,
+                note
+            });
+        }
+
+        saveEvents(events);
+        closeModal();
+        renderCalendar();
+    });
+
+    window.editEvent = function(id) {
+        const events = loadEvents();
+        const ev = events.find(item => item.id === id);
+        if (ev) openModal(ev);
+    };
+
+    window.deleteEvent = function(id) {
+        if (!confirm('Weet je zeker dat je deze afspraak wilt verwijderen?')) return;
+        const events = loadEvents().filter(item => item.id !== id);
+        saveEvents(events);
+        renderCalendar();
+    };
+
+    // Navigatie knoppen
+    document.getElementById('openModalBtn').addEventListener('click', () => openModal());
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        viewStartDate.setDate(viewStartDate.getDate() - 7);
+        renderCalendar();
+    });
+
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        viewStartDate.setDate(viewStartDate.getDate() + 7);
+        renderCalendar();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+        viewStartDate = normalizeDate(new Date());
+        renderCalendar();
+    });
+
+    // Initiële weergave
+    renderCalendar();
 </script>
 
 </body>
